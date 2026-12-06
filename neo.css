@@ -400,3 +400,48 @@ label { font-family: Consolas, monospace; text-transform: uppercase; }
   .certificate-card { grid-template-columns: minmax(0, 1fr); }
   .certificate-card img { width: 140px; }
 }
+
+.data-pipeline {
+  margin: 24px 0;
+}
+.data-pipeline figcaption {
+  margin-bottom: 14px;
+  color: var(--accent);
+  font: 12px/1.5 Consolas, monospace;
+  letter-spacing: 1px;
+}
+.data-pipeline ol {
+  list-style: none;
+  display: grid;
+  gap: 26px;
+  padding: 0;
+  margin: 0;
+}
+.data-pipeline li {
+  position: relative;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  padding: 10px 14px;
+  margin: 0;
+  background: var(--surface);
+}
+.data-pipeline li + li::before {
+  content: "↓";
+  position: absolute;
+  top: -25px;
+  left: 14px;
+  color: var(--accent);
+}
+.data-pipeline strong,
+.data-pipeline li span {
+  display: block;
+}
+.data-pipeline strong {
+  color: var(--text);
+  font-size: 14px;
+}
+.data-pipeline li span {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
