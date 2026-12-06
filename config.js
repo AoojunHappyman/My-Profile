@@ -116,3 +116,49 @@ if (previewLinks.length && typeof HTMLDialogElement !== 'undefined') {
     opener?.focus({ preventScroll: true });
   });
 }
+
+// Pointer spotlight on project cards, with one update per animation frame.
+const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+document.querySelectorAll('.project').forEach(card => {
+  let pointerFrame = 0;
+  let pointerX = 0;
+  let pointerY = 0;
+  card.addEventListener('pointermove', event => {
+    if (!finePointer.matches || reducedMotion.matches) return;
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    if (pointerFrame) return;
+    pointerFrame = requestAnimationFrame(() => {
+      const bounds = card.getBoundingClientRect();
+      card.style.setProperty('--pointer-x', (pointerX - bounds.left) + 'px');
+      card.style.setProperty('--pointer-y', (pointerY - bounds.top) + 'px');
+      card.classList.add('pointer-active');
+      pointerFrame = 0;
+    });
+  });
+  card.addEventListener('pointerleave', () => {
+    cancelAnimationFrame(pointerFrame);
+    pointerFrame = 0;
+    card.classList.remove('pointer-active');
+  });
+});
+
+const readingProgress = document.createElement('div');
+readingProgress.className = 'reading-progress';
+readingProgress.setAttribute('aria-hidden', 'true');
+document.body.append(readingProgress);
+let progressFrame = 0;
+function updateReadingProgress() {
+  progressFrame = 0;
+  const distance = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0;
+  readingProgress.style.transform = 'scaleX(' + progress + ')';
+}
+function scheduleReadingProgress() {
+  if (!progressFrame) progressFrame = requestAnimationFrame(updateReadingProgress);
+}
+window.addEventListener('scroll', scheduleReadingProgress, { passive: true });
+window.addEventListener('resize', scheduleReadingProgress);
+new ResizeObserver(scheduleReadingProgress).observe(document.body);
+updateReadingProgress();
