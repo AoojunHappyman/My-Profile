@@ -445,3 +445,21 @@ label { font-family: Consolas, monospace; text-transform: uppercase; }
   color: var(--muted);
   font-size: 12px;
 }
+
+.project-role-summary {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.project-role-summary .eyebrow {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 10px;
+}
+.project-role-summary p {
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.7;
+}
