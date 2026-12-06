@@ -519,3 +519,9 @@ label { font-family: Consolas, monospace; text-transform: uppercase; }
     border-top: 1px solid var(--line);
   }
 }
+
+.certificate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
