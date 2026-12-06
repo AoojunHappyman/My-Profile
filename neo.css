@@ -463,3 +463,59 @@ label { font-family: Consolas, monospace; text-transform: uppercase; }
   font-size: 15px;
   line-height: 1.7;
 }
+
+/* Quiet technical details around the About portrait and facts. */
+.about-grid > div:first-child {
+  position: relative;
+  isolation: isolate;
+}
+.about-grid > div:first-child::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  right: 0;
+  bottom: 48px;
+  width: 48%;
+  height: 240px;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: .5;
+  mask-image: linear-gradient(90deg, #000, transparent);
+}
+.about-copy .large-copy {
+  padding-left: 22px;
+  border-left: 3px solid var(--accent);
+}
+.about-facts {
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.about-facts > div + div {
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+}
+.about-facts > div > span::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 8px;
+  background: var(--accent);
+  vertical-align: middle;
+}
+@media (max-width: 600px) {
+  .about-grid > div:first-child::after {
+    width: 60%;
+    height: 180px;
+  }
+  .about-copy .large-copy { padding-left: 16px; }
+  .about-facts > div + div {
+    padding-left: 0;
+    padding-top: 16px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
