@@ -556,3 +556,21 @@ label { font-family: Consolas, monospace; text-transform: uppercase; }
 @media print {
   .reading-progress { display: none; }
 }
+
+.project-demo-guide {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.project-demo-guide strong {
+  color: var(--accent);
+  font: 10px/1.5 Consolas, monospace;
+  letter-spacing: 1px;
+}
+.project-demo-guide [aria-hidden] {
+  padding: 0 4px;
+  color: var(--accent);
+}
