@@ -93,6 +93,36 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .code-body { font-size: 12px; padding: 30px 24px; line-height: 1.65; }
 .code-body dl div { margin-bottom: 14px; }
 .code-key { font-weight: 700; }
+/* Editor gutter and active line */
+.code-body dl {
+  counter-reset: profile-line;
+  margin-left: 8px;
+  border-left: 1px solid var(--line);
+}
+.code-body dl div {
+  counter-increment: profile-line;
+  position: relative;
+  transition: background-color 150ms ease;
+}
+.code-body dl div::before {
+  content: counter(profile-line, decimal-leading-zero);
+  position: absolute;
+  right: calc(100% + 19px);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 2;
+}
+.code-body dl div:hover {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  box-shadow: -2px 0 var(--accent);
+}
+.code-body dl div:hover::before { color: var(--accent); }
+@media (max-width: 600px) {
+  .code-body dl div::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-body dl div { transition: none; }
+}
 .code-body dt { color: var(--muted); }
 .code-body dd { overflow-wrap: anywhere; }
 .panel-footer { border-top: var(--edge); }
