@@ -202,6 +202,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .about-portrait::before, .portrait-frame::after { display: none; }
 .portrait-frame, .about-portrait figcaption { border: var(--edge); border-radius: 0; }
 .about-portrait figcaption { border-top: 0; }
+@media (hover: hover) {
+  .portrait-frame img { filter: grayscale(1); }
+  .portrait-frame:hover img { filter: none; }
+}
+
 .portrait-marker { background: var(--highlight); color: var(--on-highlight); border: 1px solid var(--border); border-radius: 0; font-weight: 700; }
 .about-facts { border-top: 1px solid var(--line); }
 .about-facts strong { font-size: 14px; }
