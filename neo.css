@@ -38,7 +38,7 @@ body.light {
 }
 
 /* Shared typography and controls */
-::selection { background: var(--highlight); color: var(--on-highlight); }
+::selection { background: #c8ff5a; color: #0d0f0e; text-shadow: none; }
 .wrap { width: min(1400px, calc(100% - var(--gutter) * 2)); }
 h1, h2, h3 { font-weight: 800; }
 h2 { font-size: clamp(36px, 5vw, 76px); line-height: .98; letter-spacing: -.055em; }
@@ -52,8 +52,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 }
 .button { padding: 14px 20px; text-transform: uppercase; letter-spacing: .4px; }
 .button.primary { background: var(--highlight); color: var(--on-highlight); border: var(--edge); }
-.button:hover { transform: translate(4px, 4px); box-shadow: none; }
-.button:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--border); }
+.button:hover { transform: translate(1px, 1px); box-shadow: 3px 3px 0 var(--border); }
+.button:active { transform: translate(4px, 4px); box-shadow: none; transition-duration: 60ms; }
 .button span { transition: transform var(--motion-fast); }
 .button:hover span { transform: translate(2px, -2px); }
 .text-link { font: 12px Consolas, monospace; text-transform: uppercase; min-height: 44px; display: inline-flex; align-items: center; }
@@ -603,4 +603,21 @@ label { font-family: Consolas, monospace; text-transform: uppercase; }
 .project-demo-guide [aria-hidden] {
   padding: 0 4px;
   color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel-footer > span:last-child {
+    font: bold 16px/1 monospace;
+    animation: terminal-blink 1.2s step-end infinite;
+  }
+  @media (hover: hover) {
+    .signature strong:hover { animation: signature-glitch 280ms linear; }
+  }
+}
+@keyframes terminal-blink {
+  55% { opacity: 0; }
+}
+@keyframes signature-glitch {
+  20%, 65% { transform: translateX(-2px); text-shadow: 5px 1px var(--accent); }
+  40%, 80% { transform: translateX(2px); text-shadow: -4px -1px var(--accent); }
 }
