@@ -626,3 +626,75 @@ label { font-family: Consolas, monospace; text-transform: uppercase; }
   20%, 65% { transform: translateX(-2px); text-shadow: 5px 1px var(--accent); }
   40%, 80% { transform: translateX(2px); text-shadow: -4px -1px var(--accent); }
 }
+/* Interactive identity */
+.hero-grid { padding-block: clamp(36px, 4vw, 64px); }
+.hero-grid h1 { font-size: min(5.95vw, 91px); letter-spacing: -.045em; word-spacing: .06em; }
+.hero-identity:has(.identity-controls:not([hidden])) {
+  border: var(--edge);
+  background: var(--bg);
+  box-shadow: 8px 8px var(--accent);
+}
+.identity-controls:not([hidden]) {
+  display: flex;
+  border-bottom: var(--edge);
+  background: var(--surface);
+}
+.identity-controls button {
+  font: bold 12px/1.3 Consolas, monospace;
+  text-transform: uppercase;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-right: var(--edge);
+  padding: 0 18px;
+  min-height: 46px;
+  cursor: pointer;
+}
+.identity-controls button[aria-pressed="true"],
+.identity-controls button:hover { background: var(--highlight); color: var(--on-highlight); }
+.identity-controls .motion-switch { margin-left: auto; border-right: 0; border-left: var(--edge); }
+.hero-identity:has(.identity-controls:not([hidden])) .code-panel { border: none; box-shadow: none; width: 100%; }
+.sculpture {
+  position: relative;
+  aspect-ratio: 1.07;
+  overflow: hidden;
+  background: radial-gradient(circle, var(--line) .8px, transparent 1px) center / 18px 18px;
+}
+.sculpture canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sculpture .signature { position: absolute; top: 5%; left: 5%; border: 0; padding: 0; }
+.sculpture .signature strong { font-size: clamp(36px, 4.2vw, 68px); }
+.axis, .knot-label, .knot-stripes { position: absolute; pointer-events: none; }
+.axis { top: 3%; right: 4%; color: var(--accent); font: 32px monospace; }
+.knot-label { bottom: 5%; left: 5%; font: 11px monospace; letter-spacing: 2px; }
+.knot-stripes { bottom: 5%; right: 5%; width: 16%; height: 16px; background: repeating-linear-gradient(-60deg, var(--accent) 0 3px, transparent 3px 7px); }
+.hero-bottom { position: relative; overflow: hidden; align-items: center; }
+.hero-bottom::after {
+  content: "";
+  flex: 1;
+  height: 18px;
+  background: repeating-linear-gradient(-55deg, currentColor 0 4px, transparent 4px 10px);
+}
+.hero-bottom a { order: 1; }
+.section-number {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--muted);
+  transition: color .25s ease;
+}
+.section-heading:hover .section-number { color: var(--accent); -webkit-text-stroke-color: var(--accent); }
+@media (max-width: 900px) {
+  .hero-grid h1 { font-size: min(10.8vw, 80px); }
+  .hero-identity { width: calc(100% - 8px); }
+  .identity-controls button { padding-inline: 12px; font-size: 11px; }
+}
+@media (forced-colors: active) {
+  .section-number { color: CanvasText; }
+}
+@media (max-width: 600px) {
+  .hero-grid .actions {
+    display: grid;
+    grid-template-columns: 1.14fr 1fr;
+    gap: 14px 10px;
+  }
+  .hero-grid .actions a { justify-content: center; gap: 6px; padding-inline: 4px; }
+  .hero-grid .actions .button { font-size: clamp(9px, 2.8vw, 11px); }
+}
