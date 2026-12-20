@@ -173,6 +173,7 @@
   }
   function showProject(card) {
     const group = card.closest('[data-project-carousel]');
+    document.querySelector('.page-index a[href="#projects"]')?.click();
     const index = [...group.querySelectorAll('article.project')].indexOf(card);
     const target = group.querySelectorAll('.project-picker button')[index];
     target.click();
@@ -414,6 +415,7 @@
   document.addEventListener('portfolio-tool', e => e.detail==='matrix' ? matrix() : playground());
 
   function globe() {
+    document.querySelector('a[href="#home"]').click();
     panel.dispatchEvent(new Event('show-globe'));
     panel.scrollIntoView({block:'center'});
     panel.querySelector('canvas').focus({preventScroll:true});

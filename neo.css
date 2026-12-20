@@ -953,3 +953,19 @@ label { font-family: Consolas, monospace; text-transform: uppercase; }
   .ticker-track[aria-hidden] { display: none; }
   .hero-bottom .ticker-toggle { display: none; }
 }
+
+/* Portfolio index and hash pages */
+.paged > [hidden] { display: none; }
+.paged { min-height: calc(100svh - 160px); }
+.paged > .section { padding-top: clamp(32px,4vw,68px); margin-top: 0; border-top: 0; }
+.paged .reveal { animation: none; }
+.page-bar, .page-index a { display: flex; align-items: center; }
+.page-bar { justify-content: space-between; padding-block: 18px; border-bottom: 1px solid var(--line); font: 600 13px Consolas,monospace; }
+.page-bar a { padding: 10px 0; }
+.page-bar a:last-child, .page-index span { color: var(--accent); }
+.page-index { padding-block: clamp(44px,6vw,92px); }
+.page-index a { gap: 4vw; border-top: 1px solid var(--line); padding: .42em 0; font-size: clamp(30px,5vw,72px); font-weight: 800; line-height: 1.1; letter-spacing: -.045em; }
+.page-index small { font: 14px Consolas, monospace; letter-spacing: 0; }
+.page-index span { margin-left: auto; font-size: .66em; transition: transform .25s; }
+.page-index a:is(:hover,:focus-visible) span { transform: translateY(-4px); }
+.paged > [tabindex="-1"]:focus { outline: none; }

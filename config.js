@@ -66,43 +66,76 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
   document.querySelectorAll('.section-heading, .skill-group').forEach(section => observer.observe(section));
 }
 
-// Track the section crossing the reading line below the sticky navigation.
-if (navLinks && 'IntersectionObserver' in window) {
-  const sectionLinks = [...navLinks.querySelectorAll('a[href^="#"]')];
-  const sections = [...document.querySelectorAll('main section[id]')];
-  const header = document.querySelector('.site-header');
-  let sectionObserver;
-  let endObserver;
-  function observeSections() {
-    sectionObserver?.disconnect();
-    endObserver?.disconnect();
-    // Keep the reading line inside the section after a jump on short mobile headers.
-    const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    const line = Math.min(Math.max(Math.ceil(header.getBoundingClientRect().height) + 24, offset + 2), innerHeight - 2);
-    const updateActive = () => {
-      const atEnd = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 2;
-      const section = atEnd ? sections[sections.length - 1] : sections.find(section => {
-        const rect = section.getBoundingClientRect();
-        return rect.top <= line + 1 && rect.bottom > line;
-      });
-      sectionLinks.forEach(link => {
-        if (section && link.hash === `#${section.id}`) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      });
-    };
-    sectionObserver = new IntersectionObserver(updateActive, {
-      rootMargin: `-${line}px 0px -${Math.max(0, innerHeight - line - 2)}px 0px`, threshold: 0
-    });
-    sections.forEach(section => sectionObserver.observe(section));
-    endObserver = new IntersectionObserver(updateActive, { threshold: [0, 1] });
-    const footer = document.querySelector('.footer');
-    if (footer) endObserver.observe(footer);
-    updateActive();
+// Hash routes keep direct GitHub Pages links working without a server rewrite.
+if (navLinks) document.addEventListener('DOMContentLoaded', () => {
+  const main = document.querySelector('#main');
+  const pages = [...main.querySelectorAll(':scope > section')];
+  const names = ['Home','Projects','Skills','About','Experience','Education','Certificates','Contact'];
+  const title = document.title;
+  const index = document.createElement('nav');
+  index.id = 'index';
+  index.className = 'page-index wrap';
+  index.setAttribute('aria-label','Portfolio index');
+  index.innerHTML = '<p class="eyebrow">PORTFOLIO INDEX</p>';
+  pages.slice(1).forEach((page,i) => {
+    const link = document.createElement('a');
+    link.href = '#' + page.id;
+    link.innerHTML = '<small>0'+(i+1)+'</small>'+names[i+1]+'<span aria-hidden="true">↗</span>';
+    index.append(link);
+  });
+  pages[0].after(index);
+  const bar = document.createElement('nav');
+  bar.className = 'page-bar wrap';
+  bar.setAttribute('aria-label','Page navigation');
+  bar.innerHTML = '<a href="#index">← Back to index</a><a></a>';
+  main.prepend(bar);
+  const next = bar.lastChild;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let current;
+  function render(initial = false) {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target === main && current) return;
+    const page = target?.closest('main > section') || pages[0];
+    const n = pages.indexOf(page);
+    pages.forEach(item => item.hidden = item !== page);
+    index.hidden = n !== 0;
+    bar.hidden = n === 0;
+    next.href = '#' + pages[(n+1)%pages.length].id;
+    next.textContent = names[(n+1)%pages.length] + ' →';
+    document.title = n ? names[n] + ' | Pattanachai Sawetbunchoed' : title;
+    for (const link of navLinks.querySelectorAll('a')) {
+      if (link.hash === '#' + page.id) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    }
+    if (!initial && current !== page && !reduced.matches && page.animate) {
+      [...page.children].forEach((child,i) => child.animate([
+        {opacity:0,transform:'translateY(24px)'}, {opacity:1,transform:'translateY(0)'}
+      ],{duration:430,delay:Math.min(i,3)*75,fill:'backwards',easing:'cubic-bezier(.2,.75,.25,1)'}));
+    }
+    current = page;
+    document.getElementById('to-top').href = '#' + page.id;
+    const anchor = target === index || target?.matches('[data-project-carousel]') ? target : null;
+    if (anchor) anchor.scrollIntoView({behavior:'instant'});
+    else window.scrollTo({top:0,behavior:'instant'});
+    if (!initial) {
+      const focus = anchor || page;
+      focus.tabIndex = -1;
+      focus.focus({preventScroll:true});
+    }
   }
-  new ResizeObserver(observeSections).observe(header);
-  window.addEventListener('resize', observeSections);
-  observeSections();
-}
+  history.scrollRestoration = 'manual';
+  main.classList.add('paged');
+  window.addEventListener('hashchange', () => render());
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.hash === '#main') return;
+    if (!document.getElementById(link.hash.slice(1))) return;
+    e.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null,'',link.hash);
+    render();
+  });
+  render(true);
+});
 
 // Keep the original image links as a fallback when JavaScript is unavailable.
 const previewLinks = document.querySelectorAll('.browser-preview a[href$=".png"]');
