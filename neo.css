@@ -136,6 +136,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .hero-grid h1 em { display: inline-block; background: var(--highlight); color: var(--on-highlight); padding: 5px 10px 10px; margin-top: 10px; transform: rotate(-.7deg); }
 .intro { font: 12px/1.8 Consolas, monospace; }
 .hero-description { max-width: 60ch; font-size: 16px; line-height: 1.8; }
+.hero-grid .actions { gap: 20px; }
+.hero-grid .actions .button { box-shadow: none; border: 1px solid var(--line); font-size: 13px; text-transform: none; letter-spacing: 0; }
+.hero-grid .actions .primary { border-color: var(--highlight); }
+.hero-grid .actions .button:hover { border-color: var(--accent); box-shadow: 3px 3px var(--accent); }
 .hero-identity { min-width: 0; align-self: center; }
 .signature { display: flex; align-items: flex-end; justify-content: space-between; border-top: var(--edge); padding-top: 14px; margin-bottom: 28px; gap: 15px; }
 .signature strong { font: 900 clamp(80px, 10vw, 150px)/.8 Inter, sans-serif; letter-spacing: -.09em; color: var(--text); }
@@ -816,7 +820,7 @@ label { font-family: Consolas, monospace; text-transform: uppercase; }
     gap: 14px 10px;
   }
   .hero-grid .actions a { justify-content: center; gap: 6px; padding-inline: 4px; }
-  .hero-grid .actions .button { font-size: clamp(9px, 2.8vw, 11px); }
+  .hero-grid .actions .button { font-size: clamp(11px, 3.2vw, 13px); }
 }
 
 /* Model selection */
