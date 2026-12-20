@@ -1027,3 +1027,16 @@ label { font-family: Consolas, monospace; text-transform: uppercase; }
   .paged .hero-grid { padding-block:24px; }
   .page-index a { padding-block:.39em; }
 }
+
+.page-curtain {
+  position: fixed; inset: 0; z-index: 1100; pointer-events: none;
+  display: grid; place-items: center; text-align: center;
+  clip-path: inset(100% 0 0); overflow: hidden;
+  background: #c8ff5a; color: #0d0f0e;
+}
+.page-curtain small { color: inherit; font: bold 13px Consolas,monospace; letter-spacing: .17em; margin-bottom: 18px; }
+.page-curtain strong {
+  display: block; width: 94vw; font: 900 min(11vw,20vh)/.96 Inter,sans-serif;
+  letter-spacing: -.055em; text-transform: uppercase; text-wrap: balance;
+}
+@media print, (prefers-reduced-motion:reduce) { .page-curtain { display:none; } }

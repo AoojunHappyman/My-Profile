@@ -93,6 +93,42 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
   main.prepend(bar);
   const next = bar.lastChild;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const curtain = document.createElement('div');
+  curtain.className = 'page-curtain';
+  curtain.setAttribute('aria-hidden','true');
+  curtain.innerHTML = '<div><small></small><strong></strong></div>';
+  document.body.append(curtain);
+  let sweep;
+  let entrances = [];
+  function stopMotion() {
+    sweep?.cancel();
+    entrances.forEach(animation => animation.cancel());
+    entrances = [];
+  }
+  reduced.addEventListener('change', stopMotion);
+  function transition(page,n) {
+    stopMotion();
+    if (reduced.matches || !page.animate || document.hidden) return;
+    curtain.querySelector('small').textContent = 'PS.   /   ' + (n ? String(n).padStart(2,'0') + ' — ' + String(pages.length-1).padStart(2,'0') : 'INDEX');
+    curtain.querySelector('strong').textContent = n ? names[n] : 'Portfolio';
+    const ease = 'cubic-bezier(.65,0,.2,1)';
+    sweep = curtain.animate([
+      {clipPath:'inset(100% 0 0)', easing:ease},
+      {clipPath:'inset(0)', offset:.32},
+      {clipPath:'inset(0)', offset:.57, easing:ease},
+      {clipPath:'inset(0 0 100%)'}
+    ], {duration:720});
+    entrances.push(curtain.firstChild.animate([
+      {transform:'translateY(38px)',opacity:0},
+      {transform:'translateY(0)',opacity:1,offset:.44},
+      {transform:'translateY(-12px)',opacity:1}
+    ],{duration:590,easing:'ease-out'}));
+    for (const [i,child] of [...page.children].entries()) {
+      entrances.push(child.animate([
+        {opacity:0,transform:'translateY(22px)'}, {opacity:1,transform:'translateY(0)'}
+      ],{duration:360,delay:445+Math.min(i,3)*50,fill:'backwards',easing:'cubic-bezier(.2,.75,.25,1)'}));
+    }
+  }
   let current;
   function render(initial = false) {
     const target = document.getElementById(location.hash.slice(1));
@@ -109,11 +145,7 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
       if (link.hash === '#' + page.id) link.setAttribute('aria-current','location');
       else link.removeAttribute('aria-current');
     }
-    if (!initial && current !== page && !reduced.matches && page.animate) {
-      [...page.children].forEach((child,i) => child.animate([
-        {opacity:0,transform:'translateY(24px)'}, {opacity:1,transform:'translateY(0)'}
-      ],{duration:430,delay:Math.min(i,3)*75,fill:'backwards',easing:'cubic-bezier(.2,.75,.25,1)'}));
-    }
+    if (!initial && current !== page) transition(page,n);
     current = page;
     document.getElementById('to-top').href = '#' + page.id;
     const anchor = target === index || target?.matches('[data-project-carousel], #education') ? target : null;
