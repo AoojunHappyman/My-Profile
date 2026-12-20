@@ -324,7 +324,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .about-facts strong { font-size: 14px; }
 
 /* Experience and education */
-#experience { margin-top: 42px; border-top: 1px solid var(--line); }
+.background-grid { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:clamp(32px,5vw,80px); }
+.background-grid > div > h3 { border-top:1px solid var(--line); padding-top:20px; margin-bottom:10px; font:600 15px Consolas,monospace; color:var(--accent); }
+.background-grid .timeline-row { --rail:5px; --marker:33px; grid-template-columns:minmax(0,1fr); gap:6px; padding:18px 0 18px 30px; }
+.background-grid .row-label { display:none; }
+.background-grid .timeline-row h3 { font-size:clamp(21px,1.8vw,28px); }
+@media(max-width:800px){ .background-grid { grid-template-columns:1fr; } }
+.page-index a[href="#experience"] { line-height:1.05; }
+
 .timeline-row {
   --rail: clamp(134px, 16vw, 232px);
   --marker: 40px;

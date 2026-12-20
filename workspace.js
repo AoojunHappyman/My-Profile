@@ -105,7 +105,7 @@
     files.get(id).project = title;
   }
   file('education', 'education.md', 'Background', () => {
-    for (const group of ['education','experience']) {
+    for (const group of ['education','activities']) {
       editor.append(element('h2', group === 'education' ? 'Education' : 'Activities'));
       for (const row of document.querySelectorAll('#' + group + ' .timeline-row')) {
         editor.append(element('h3', row.querySelector('h3').textContent), element('p',

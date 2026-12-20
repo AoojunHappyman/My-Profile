@@ -70,7 +70,7 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
 if (navLinks) document.addEventListener('DOMContentLoaded', () => {
   const main = document.querySelector('#main');
   const pages = [...main.querySelectorAll(':scope > section')];
-  const names = ['Home','About me','Projects','Skills','Experience','Education','Certificates','Contact'];
+  const names = ['Home','About me','Projects','Skills','Experience & Education','Certificates','Contact'];
   const title = document.title;
   const index = document.createElement('nav');
   index.id = 'index';
@@ -116,7 +116,7 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
     }
     current = page;
     document.getElementById('to-top').href = '#' + page.id;
-    const anchor = target === index || target?.matches('[data-project-carousel]') ? target : null;
+    const anchor = target === index || target?.matches('[data-project-carousel], #education') ? target : null;
     if (anchor && (anchor !== index || innerWidth < 760)) anchor.scrollIntoView({behavior:'instant'});
     else window.scrollTo({top:0,behavior:'instant'});
     if (!initial) {
