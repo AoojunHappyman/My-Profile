@@ -172,6 +172,38 @@ document.querySelectorAll('.project').forEach(card => {
   });
 });
 
+const clock = document.querySelector('#bangkok-time');
+if (clock) {
+  const formatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  });
+  const connection = document.querySelector('#connection');
+  const updateConnection = () => {
+    connection.textContent = navigator.onLine ? 'SYSTEM ONLINE' : 'SYSTEM OFFLINE';
+    connection.classList.toggle('offline', !navigator.onLine);
+  };
+  const tick = () => {
+    clock.dateTime = formatter.format(new Date());
+    clock.textContent = 'BKK ' + clock.dateTime;
+  };
+  let timer;
+  function syncClock() {
+    clearInterval(timer);
+    if (document.hidden) return;
+    tick();
+    timer = setInterval(tick, 1000);
+  }
+  document.addEventListener('visibilitychange', syncClock);
+  window.addEventListener('online', updateConnection);
+  window.addEventListener('offline', updateConnection);
+  updateConnection();
+  syncClock();
+  clock.hidden = connection.hidden = false;
+}
+
+const toTop = document.querySelector('#to-top');
+const percentage = toTop?.querySelector('span');
+toTop?.classList.add('floating');
 const readingProgress = document.createElement('div');
 readingProgress.className = 'reading-progress';
 readingProgress.setAttribute('aria-hidden', 'true');
@@ -182,6 +214,15 @@ function updateReadingProgress() {
   const distance = document.documentElement.scrollHeight - window.innerHeight;
   const progress = distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0;
   readingProgress.style.transform = 'scaleX(' + progress + ')';
+  if (toTop) {
+    const value = (distance - window.scrollY <= 1 ? 100 : Math.floor(progress * 100)) + '%';
+    if (percentage.textContent !== value) {
+      percentage.textContent = value;
+      toTop.style.setProperty('--read', value);
+      toTop.setAttribute('aria-label', 'Back to top, ' + value + ' scrolled');
+    }
+    toTop.hidden = window.scrollY < 240;
+  }
 }
 function scheduleReadingProgress() {
   if (!progressFrame) progressFrame = requestAnimationFrame(updateReadingProgress);

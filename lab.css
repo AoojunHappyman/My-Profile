@@ -117,6 +117,46 @@ body:has(#lab[open],#rain[open]) { overflow: hidden; }
 #lab #options button[aria-selected=true] small, #lab .route button[aria-pressed=true] small { color: inherit; }
 #options small { white-space: nowrap; }
 
+/* Skill tree */
+.skill-group .tags li:has(button) { position: relative; border-color: color-mix(in srgb, var(--accent) 48%, var(--line)); }
+.skill-group .tags button { font: inherit; padding: 0; border: 0; background: transparent; color: inherit; }
+.skill-group .tags button::before { content: ''; position: absolute; inset: 0; }
+.skill-group .tags button::after { content: '↗'; margin-left: 4px; color: var(--accent); }
+#skills .tags li:hover button::after { color: inherit; }
+.tree-tabs, .tree-tools, .tree-projects { display: flex; justify-content: center; gap: 12px; }
+.tree-tabs { margin-bottom: 20px; }
+#lab .tree-tabs button[aria-pressed=true] { color: var(--accent); border-color: currentColor; }
+.tree-graph {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  row-gap: clamp(40px,6vw,64px);
+  border: 1px solid var(--line);
+  padding: 30px 16px;
+  background: radial-gradient(circle, var(--line) .7px,transparent 1px) center / 16px 16px;
+}
+.tree-graph svg { width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none; }
+.tree-graph path { stroke: var(--accent); stroke-width: 1.5; opacity: .6; fill: none; }
+.tree-graph path.lit { opacity: 1; stroke-width: 3; }
+.tree-tools, .tree-projects { width: 100%; position: relative; align-items: stretch; }
+.tree-root { position: relative; background: var(--highlight); color: var(--on-highlight); padding: 10px 28px; text-transform: uppercase; font-size: 17px; letter-spacing: 1px; }
+#lab .tree-tools button, .tree-projects > div { flex: 1; min-width: 0; }
+#lab .tree-tools button { max-width: 175px; min-height: 44px; font-weight: bold; }
+#lab .tree-tools button[aria-pressed=true] { border-color: var(--accent); background: var(--highlight); color: var(--on-highlight); }
+.tree-projects > div { display: grid; grid-auto-rows: 1fr; }
+#lab .tree-projects button + button { border-top: none; }
+#lab .tree-projects button { font: 650 14px/1.35 Inter,sans-serif; padding-block: 15px; }
+#lab .tree-projects button::after { content: ' ↗'; color: var(--accent); }
+#lab .tree-projects .connected button { border-color: var(--accent); box-shadow: 3px 3px var(--accent); }
+#lab .tree-note { font: 14px/1.6 Inter,sans-serif; color: var(--muted); min-height: 3.2em; margin: 18px 0 0; }
+@media (max-width: 600px) {
+  .tree-graph { padding: 24px 6px; }
+  .tree-tabs, .tree-tools, .tree-projects { gap: 6px; }
+  #lab .tree-tabs button, #lab .tree-tools button { padding: 9px 1px; font-size: clamp(11px,3.3vw,14px); flex: 1; }
+  #lab .tree-projects button { font-size: clamp(11px,3vw,13px); padding: 12px 3px; overflow-wrap: anywhere; }
+  #lab .tree-note { min-height: 6.4em; font-size: 13px; }
+}
+
 /* SQL */
 #lab .schema { color: var(--muted); overflow-wrap: anywhere; }
 #lab .schema strong, #lab .query-bar span, #lab .examples [aria-pressed=true] { color: var(--accent); }

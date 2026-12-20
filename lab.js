@@ -67,21 +67,25 @@
     b.onclick = action;
     return b;
   }
-  let worker, timeout;
+  let worker, timeout, treeObserver;
   function stopQuery() {
     clearTimeout(timeout);
     worker?.terminate();
     worker = null;
   }
-  function open(view,title) {
+  function cleanup() {
     stopQuery();
+    treeObserver?.disconnect();
+  }
+  function open(view,title) {
+    cleanup();
     lab.dataset.view = view;
     $('#lab-title').textContent = title;
     body.replaceChildren();
     if (!lab.open) lab.showModal();
     lab.scrollTop = 0;
   }
-  lab.onclose = stopQuery;
+  lab.onclose = cleanup;
   $('.lab-close').onclick = () => lab.close();
   lab.addEventListener('click', e => {
     if (e.target !== lab) return;
@@ -124,6 +128,146 @@
     }
     activate(0);
     select.focus();
+  }
+
+  function go(fn) {
+    return () => {
+      lab.close();
+      if (desk.open) desk.close();
+      requestAnimationFrame(fn);
+    };
+  }
+  function showProject(card) {
+    const group = card.closest('[data-project-carousel]');
+    const index = [...group.querySelectorAll('article.project')].indexOf(card);
+    const target = group.querySelectorAll('.project-picker button')[index];
+    target.click();
+    target.focus({preventScroll:true});
+    group.scrollIntoView({block:'start'});
+  }
+
+  // Selected examples, grouped by project so multiple tools can converge on one card.
+  const treeData = {
+    Python: [
+      {names:['BKK Traffic Insight'], tools:{
+        Pandas:'Cleaned and validated traffic survey spreadsheets before loading them into MySQL.'
+      }},
+      {names:['BKK Geospatial Intelligence'], tools:{
+        GeoPandas:'Joined public datasets to district boundaries for spatial analysis across all 50 Bangkok districts.',
+        FastAPI:'Served district metrics for interactive maps, comparisons and CSV exports.'
+      }}
+    ],
+    SQL: [
+      {names:['BKK Traffic Insight','Expense Tracker'], tools:{
+        MySQL:'Stored validated traffic surveys and financial transactions in their respective project databases.'
+      }},
+      {names:['BKK Geospatial Intelligence','EXMELLO'], tools:{
+        PostgreSQL:'Used PostGIS for district metrics in BKK Geospatial Intelligence and PostgreSQL for account history in EXMELLO.'
+      }}
+    ],
+    TypeScript: [
+      {names:['BKK Geospatial Intelligence'], tools:{MapLibre:'Rendered interactive district maps with a React and TypeScript interface.'}},
+      {names:['EXMELLO'], tools:{'Next.js':'Built the mood check-in and study tools in a TypeScript web interface.'}},
+      {names:['CondoFlow'], tools:{React:'Designed responsive components and a Kanban board for maintenance requests.'}}
+    ]
+  };
+
+  function skillTree(language = 'Python', initialTool) {
+    open('tree','Interactive Skill Tree');
+    body.innerHTML = `
+      <div class="tree-tabs" role="group" aria-label="Choose a language"></div>
+      <div class="tree-graph">
+        <svg aria-hidden="true"></svg>
+        <strong class="tree-root"></strong>
+        <div class="tree-tools"></div>
+        <div class="tree-projects"></div>
+      </div>
+      <p class="tree-note" aria-live="polite"></p>`;
+    const graph = $('.tree-graph');
+    const svg = graph.querySelector('svg');
+    const root = $('.tree-root');
+    const note = $('.tree-note');
+    const tools = $('.tree-tools');
+    const leaves = $('.tree-projects');
+    const tabs = $('.tree-tabs');
+    const hint = 'Select a tool to highlight its connections, or open a project below.';
+    let edges = [];
+    function draw() {
+      const box = svg.getBoundingClientRect();
+      for (const {from,to,path} of edges) {
+        const a = from.getBoundingClientRect();
+        const b = to.getBoundingClientRect();
+        const x = a.left + a.width/2 - box.left;
+        const y = a.bottom - box.top;
+        const end = b.left + b.width/2 - box.left;
+        const bottom = b.top - box.top;
+        const mid = (y+bottom)/2;
+        const targetX = Math.abs(x-end) < 6 ? x : end;
+        path.setAttribute('d', 'M '+x+' '+y+' V '+mid+' H '+targetX+' V '+bottom);
+      }
+    }
+    function connect(from,to,tool) {
+      const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      svg.append(path);
+      edges.push({from,to,tool,path});
+    }
+    function selectTool(active,description) {
+      for (const item of tools.children) item.setAttribute('aria-pressed',String(item===active));
+      for (const {tool,path} of edges) {
+        path.classList.toggle('lit',tool===active);
+        if (tool===active) svg.append(path);
+      }
+      for (const group of leaves.children) {
+        group.classList.toggle('connected',edges.some(e=>e.tool===active && e.to===group));
+      }
+      note.textContent = active ? active.textContent+' — '+description : hint;
+    }
+    function render(name,selected) {
+      for (const tab of tabs.children) tab.setAttribute('aria-pressed',String(tab.textContent===name));
+      root.textContent = name;
+      tools.replaceChildren();
+      leaves.replaceChildren();
+      svg.replaceChildren();
+      edges = [];
+      note.textContent = hint;
+      for (const group of treeData[name]) {
+        const branch = document.createElement('div');
+        for (const title of group.names) {
+          const link = button(title,go(()=>showProject(cards.get(title))));
+          link.setAttribute('aria-label','View project: '+title);
+          branch.append(link);
+        }
+        leaves.append(branch);
+        for (const [label,description] of Object.entries(group.tools)) {
+          const tool = button(label, () => selectTool(tool.getAttribute('aria-pressed')==='true' ? null : tool,description));
+          tool.setAttribute('aria-pressed','false');
+          tool.setAttribute('aria-label',label+' · '+group.names.join(', '));
+          tools.append(tool);
+          connect(root,tool,tool);
+          connect(tool,branch,tool);
+        }
+      }
+      draw();
+      if (selected) [...tools.children].find(b=>b.textContent===selected)?.click();
+    }
+    for (const name of Object.keys(treeData)) tabs.append(button(name,()=>render(name)));
+    render(language,initialTool);
+    treeObserver = new ResizeObserver(draw);
+    treeObserver.observe(graph);
+    tabs.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  }
+  const treeLaunch = $('#skill-launch');
+  treeLaunch.hidden = false;
+  treeLaunch.onclick = () => skillTree();
+  for (const tag of document.querySelectorAll('.skill-group .tags li')) {
+    const label = tag.textContent.trim();
+    const language = Object.keys(treeData).find(key=>key===label || treeData[key].some(group=>Object.hasOwn(group.tools,label)));
+    if (!language) continue;
+    const launch = button(label,()=>skillTree(language,label===language ? null : label));
+    launch.title = 'Explore '+label+' in the skill tree';
+    launch.setAttribute('aria-label',label);
+    launch.setAttribute('aria-haspopup','dialog');
+    tag.replaceChildren(launch);
   }
 
   function playground() {
@@ -279,12 +423,8 @@
     const activeCard = [...document.querySelectorAll('article.project:not([inert])')]
       .sort((a,b)=>Math.abs(a.getBoundingClientRect().top)-Math.abs(b.getBoundingClientRect().top))[0];
     const current = $('.desk-editor h2')?.textContent;
-    const go = fn => () => {
-      lab.close();
-      if (desk.open) desk.close();
-      requestAnimationFrame(fn);
-    };
     const actions = [
+      ['Interactive Skill Tree','Skills',()=>skillTree()],
       ['SQL playground', 'Lab', playground],
       ['Interactive data globe', '3D', go(globe)],
       ['Project architecture', 'Diagram', () => architecture(desk.open && cards.has(current) ? current : activeCard.querySelector('.project-title').textContent.trim())],
@@ -293,11 +433,7 @@
       [desk.open?'Exit Developer Mode':'Developer Mode', 'VS Code', desk.open ? go(()=>{}) : go(()=>$('#dev-launch').click())],
       ['Switch theme','Display',()=>{lab.close();$('.theme-toggle').click();}],
       ['View résumé PDF','Resume',()=>{lab.close();$('.nav-resume').click();}],
-      ...[...cards].map(([name,card]) => [name,'Project',go(()=>{
-        const group = card.closest('[data-project-carousel]');
-        group.querySelectorAll('.project-picker button')[[...group.querySelectorAll('article.project')].indexOf(card)].click();
-        group.scrollIntoView({block:'start'});
-      })]),
+      ...[...cards].map(([name,card]) => [name,'Project',go(()=>showProject(card))]),
       ...['Projects','Skills','About','Experience','Education','Certificates','Contact'].map(name=>[name,'Go to',go(()=>{location.hash=name.toLowerCase();})])
     ];
     let index, matches;
