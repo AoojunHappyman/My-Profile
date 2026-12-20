@@ -470,7 +470,8 @@
       ['Switch theme','Display',()=>{lab.close();$('.theme-toggle').click();}],
       ['View résumé PDF','Resume',()=>{lab.close();$('.nav-resume').click();}],
       ...[...cards].map(([name,card]) => [name,'Project',go(()=>showProject(card))]),
-      ...['Projects','Skills','About','Experience','Education','Certificates','Contact'].map(name=>[name,'Go to',go(()=>{location.hash=name.toLowerCase();})])
+      ...Array.from(document.querySelectorAll('.page-index a'), link =>
+        [link.dataset.title,'Go to',go(()=>link.click())])
     ];
     let index, matches;
     function highlight(i) {

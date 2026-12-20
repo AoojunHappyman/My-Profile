@@ -70,7 +70,7 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
 if (navLinks) document.addEventListener('DOMContentLoaded', () => {
   const main = document.querySelector('#main');
   const pages = [...main.querySelectorAll(':scope > section')];
-  const names = ['Home','Projects','Skills','About','Experience','Education','Certificates','Contact'];
+  const names = ['Home','About me','Projects','Skills','Experience','Education','Certificates','Contact'];
   const title = document.title;
   const index = document.createElement('nav');
   index.id = 'index';
@@ -80,6 +80,7 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
   pages.slice(1).forEach((page,i) => {
     const link = document.createElement('a');
     link.href = '#' + page.id;
+    link.dataset.title = names[i+1];
     link.innerHTML = '<small>0'+(i+1)+'</small>'+names[i+1]+'<span aria-hidden="true">↗</span>';
     link.style.setProperty('--row', i);
     index.append(link);
