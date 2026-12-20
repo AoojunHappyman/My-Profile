@@ -217,6 +217,7 @@ if (previewLinks.length && typeof HTMLDialogElement !== 'undefined') {
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 document.querySelectorAll('.project').forEach(card => {
+  const stage = card.querySelector('.project-browser-visual');
   let pointerFrame = 0;
   let pointerX = 0;
   let pointerY = 0;
@@ -230,6 +231,11 @@ document.querySelectorAll('.project').forEach(card => {
       card.style.setProperty('--pointer-x', (pointerX - bounds.left) + 'px');
       card.style.setProperty('--pointer-y', (pointerY - bounds.top) + 'px');
       card.classList.add('pointer-active');
+      if (stage?.matches(':hover')) {
+        const rect = stage.getBoundingClientRect();
+        stage.style.setProperty('--tilt-x', (0.5 - (pointerY - rect.top) / rect.height) * 14 + 'deg');
+        stage.style.setProperty('--tilt-y', ((pointerX - rect.left) / rect.width - 0.5) * 18 + 'deg');
+      }
       pointerFrame = 0;
     });
   });
@@ -240,6 +246,16 @@ document.querySelectorAll('.project').forEach(card => {
   });
 });
 
+const learningConsole = document.querySelector('.learning-console');
+const topics = document.querySelector('.learning-strip ul');
+if (learningConsole && topics) {
+  const list = topics.cloneNode(true);
+  list.removeAttribute('class');
+  learningConsole.append(list);
+  learningConsole.hidden = false;
+}
+
+const idTime = document.querySelector('#id-time');
 const clock = document.querySelector('#bangkok-time');
 if (clock) {
   const formatter = new Intl.DateTimeFormat('en-GB', {
@@ -253,6 +269,7 @@ if (clock) {
   const tick = () => {
     clock.dateTime = formatter.format(new Date());
     clock.textContent = 'BKK ' + clock.dateTime;
+    if (idTime) idTime.dateTime = idTime.textContent = clock.dateTime;
   };
   let timer;
   function syncClock() {

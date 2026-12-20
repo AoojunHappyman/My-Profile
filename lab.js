@@ -8,47 +8,47 @@
   const panel = $('#sculpture');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const projects = {
-    'BKK Traffic Insight': ['Data', 'Survey pipeline', [
+    'BKK Traffic Insight': ['Survey pipeline', [
       ['Source', 'BMA reports', 'Traffic surveys record observations at specific places and times. They do not measure live congestion.'],
       ['Transform', 'Python · Pandas', 'Clean and validate the spreadsheet records before importing them.'],
       ['Store', 'MySQL', 'Keep the survey records available for filtering by observation date, location and time period.'],
       ['Serve', 'Flask', 'Apply the selected filters and prepare traffic summaries and location comparisons.'],
       ['Visualize', 'Chart.js', 'Compare observed periods with charts and tables, keeping the survey coverage visible.']
     ]],
-    'BKK Geospatial Intelligence': ['Data', 'Geospatial pipeline', [
+    'BKK Geospatial Intelligence': ['Geospatial pipeline', [
       ['Source', 'Public datasets', 'Combine district boundaries and public data from BMA, DOPA, DRT and OpenStreetMap.'],
       ['Transform', 'Python · GeoPandas', 'Validate the source data and align geographic features with Bangkok’s 50 districts.'],
       ['Store', 'PostgreSQL · PostGIS', 'Join locations to districts and prepare spatial metric views.'],
       ['Serve', 'FastAPI', 'Expose district data and indicators to the web interface.'],
       ['Explore', 'React · MapLibre', 'Choose a metric, explore a choropleth map and compare districts in the TypeScript interface.']
     ]],
-    'Expense Tracker': ['Web', 'Transaction flow', [
+    'Expense Tracker': ['Transaction flow', [
       ['Input', 'Transaction form', 'Record an income or expense with its amount, category and date.'],
       ['Application', 'Python · Flask', 'Handle the submitted transaction and retrieve records for the selected filters.'],
       ['Storage', 'MySQL', 'Store financial records for use in summaries and comparisons.'],
       ['Serve', 'Flask', 'Return the filtered records for the financial overview.'],
       ['Output', 'Chart.js', 'Compare monthly income and spending or review expenses by category.']
     ]],
-    'EXMELLO': ['Web', 'Account check-in flow', [
+    'EXMELLO': ['Account check-in flow', [
       ['Client', 'Next.js · React', 'Choose a mood and what is on your mind. Guest history stays in the browser.'],
       ['API', 'FastAPI', 'Support account-based check-ins, recommendations and focus sessions.'],
       ['Storage', 'PostgreSQL', 'Persist account activity so a signed-in user can revisit earlier sessions.'],
       ['Serve', 'FastAPI', 'Return saved check-ins for the signed-in user.'],
       ['Experience', 'Study tools', 'Use rule-based suggestions to choose a focus timer, guided breathing or a short break.']
     ]],
-    'CondoFlow': ['Web', 'Frontend prototype', [
+    'CondoFlow': ['Frontend prototype', [
       ['Entry', 'Role switcher', 'Preview the application as an administrator, owner, tenant or general user.'],
       ['Interface', 'React · TypeScript', 'Walk through simulated workflows for leases, billing, maintenance and parcel tracking.'],
       ['Persistence', 'Local storage', 'Keep sample data in the browser for repeat walkthroughs of the prototype.']
     ]],
-    'SAITOR': ['Web', 'Product management', [
+    'SAITOR': ['Product management', [
       ['Admin', 'JavaScript', 'Add a listing, update product details and photos, or remove an item from the catalog.'],
       ['Service', 'Node.js · Express', 'Handle product requests and restrict create, update and delete operations to signed-in admins.'],
       ['Storage', 'MySQL', 'Store product records and linked images together, starting with the initial catalog seed data.'],
       ['API', 'Express', 'Return product details and images for the public catalog.'],
       ['Storefront', 'JavaScript', 'Browse the storefront on Vercel and check photos, condition and ratings.']
     ]],
-    'STARBUCKS DB SYSTEM': ['Database', 'Database design process', [
+    'STARBUCKS DB SYSTEM': ['Database design process', [
       ['Scope', 'Business rules', 'Identify how ordering, stock replenishment and loyalty rewards interact.'],
       ['Model', 'Chen ER/EER', 'Map entities, attributes and relationship cardinalities in the ER diagram.'],
       ['Schema', 'Relational model', 'Transform the conceptual model into relations and normalize the schema to third normal form.'],
@@ -61,7 +61,7 @@
     const name = card.querySelector('.project-title').textContent.trim();
     cards.set(name, card);
     const skills = [...card.querySelectorAll('.tags li')].map(li=>li.textContent).join(', ');
-    rows.push([name, projects[name]?.[0] || 'Other', card.closest('#team-projects') ? 'Team' : 'Personal', skills]);
+    rows.push([name, card.dataset.category || 'Other', card.closest('#team-projects') ? 'Team' : 'Personal', skills]);
     if (!projects[name]) continue;
     const launch = button('Details & architecture', () => architecture(name));
     launch.className = 'architecture-link';
@@ -108,7 +108,7 @@
 
   function architecture(name) {
     open('architecture', 'Project details');
-    const [,label,steps] = projects[name];
+    const [label,steps] = projects[name];
     body.innerHTML = '<select aria-label="Select a project"></select><p class="lab-caption"></p><div class="route"></div><div class="stage" aria-live="polite"></div><div class="route-controls"></div>';
     const select = body.querySelector('select');
     for (const project of cards.keys()) if (projects[project]) select.add(new Option(project,project));

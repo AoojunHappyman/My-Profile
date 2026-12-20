@@ -53,144 +53,265 @@ function createProjectPreview() {
 }
 const attachPreview = createProjectPreview();
 
-// Initialize independent carousels from the articles in each category.
-document.querySelectorAll('[data-project-carousel]').forEach(group => {
-  const track = group.querySelector('.project-grid');
-  const slides = [...track.querySelectorAll(':scope > .project')];
-  if (!slides.length) return;
-  const picker = group.querySelector('.project-picker');
-  const previous = group.querySelector('.project-prev');
-  const next = group.querySelector('.project-next');
-  const counter = group.querySelector('.project-carousel-counter');
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const steps = group.querySelector('.slide-steps');
-  const segments = slides.map(() => steps.appendChild(document.createElement('span')));
-  let current = 0;
-  let animation = 0;
-  let drag = null;
-  let suppressClick = false;
-  const choices = slides.map((slide, index) => {
-    const title = slide.querySelector('.project-title').textContent;
-    slide.setAttribute('role', 'group');
-    slide.setAttribute('aria-roledescription', 'slide');
-    slide.setAttribute('aria-label', `${index + 1} of ${slides.length}: ${title}`);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = `${String(index + 1).padStart(2, '0')} / ${title}`;
-    button.setAttribute('aria-controls', track.id);
-    button.addEventListener('click', () => goTo(index));
-    attachPreview(button, slide, button.textContent);
-    attachPreview(slide.querySelector('.project-title'), slide, button.textContent);
-    picker.append(button);
-    return button;
-  });
-  function position(index) {
-    return Math.min(slides[index].offsetLeft - slides[0].offsetLeft, track.scrollWidth - track.clientWidth);
+// Keep the original articles and picker buttons in DOM order for Skills and Developer Mode.
+(() => {
+  const tools = document.querySelector('.project-tools');
+  if (!tools) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const filters = [...tools.querySelectorAll('.project-filters button')];
+  const pad = n => String(n).padStart(2, '0');
+  let selected;
+  const groups = [...document.querySelectorAll('[data-project-carousel]')].map(createGroup);
+  function filterBy(button) {
+    const category = button.textContent.trim();
+    filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    groups.forEach(group => group.filter(category));
+    selected = document.querySelector('.project:not([inert])');
   }
-  function update(index) {
-    current = index;
-    previous.disabled = index === 0;
-    next.disabled = index === slides.length - 1;
-    counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
-    slides.forEach((slide, i) => {
-      if (i !== index && slide.contains(document.activeElement)) track.focus({ preventScroll: true });
-      slide.inert = i !== index;
-      segments[i].classList.toggle('current', i === index);
-      choices[i].setAttribute('aria-current', String(i === index));
+  filters.forEach(button => button.onclick = () => filterBy(button));
+  filterBy(filters[0]);
+  tools.hidden = false;
+
+  function createGroup(group) {
+    const track = group.querySelector('.project-grid');
+    const cards = [...track.querySelectorAll(':scope > .project')];
+    const picker = group.querySelector('.project-picker');
+    const previous = group.querySelector('.project-prev');
+    const next = group.querySelector('.project-next');
+    const counter = group.querySelector('.project-carousel-counter');
+    const steps = group.querySelector('.slide-steps');
+    const controls = group.querySelector('.project-carousel-controls');
+    const buttons = new Map();
+    let slides = [], current = 0, animations = [], drag, scrollFrame;
+    group.classList.add('project-carousel');
+    group.setAttribute('aria-roledescription', 'carousel');
+    track.tabIndex = 0;
+    track.setAttribute('aria-label', group.querySelector('h3').textContent + '. Use left and right arrow keys to navigate.');
+    cards.forEach(card => {
+      const title = card.querySelector('.project-title');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-controls', track.id);
+      button.onclick = () => {
+        // A shortcut from the skills graph can point outside the current filter.
+        if (card.hidden) filterBy(filters[0]);
+        goTo(slides.indexOf(card));
+      };
+      card.setAttribute('role', 'group');
+      card.setAttribute('aria-roledescription', 'slide');
+      const label = title.textContent.trim();
+      attachPreview(button, card, label);
+      attachPreview(title, card, label);
+      picker.append(button);
+      buttons.set(card, button);
     });
-  }
-  function stopAnimation() {
-    cancelAnimationFrame(animation);
-    animation = 0;
-    track.classList.remove('is-moving');
-  }
-  function goTo(index, instant = false) {
-    index = Math.max(0, Math.min(slides.length - 1, index));
-    stopAnimation();
-    update(index);
-    const from = track.scrollLeft;
-    const target = position(index);
-    if (instant || reducedMotion.matches || Math.abs(target - from) < 1) {
+
+    function position(i) {
+      return slides[i].offsetLeft - slides[0].offsetLeft;
+    }
+    function update(i) {
+      current = i;
+      previous.disabled = i === 0;
+      next.disabled = i === slides.length - 1;
+      counter.textContent = pad(i + 1) + ' / ' + pad(slides.length);
+      slides.forEach((card, j) => {
+        if (i !== j && card.contains(document.activeElement)) track.focus({preventScroll:true});
+        card.inert = i !== j;
+        steps.children[j].classList.toggle('current', j === i);
+        buttons.get(card).setAttribute('aria-current', String(i === j));
+      });
+    }
+    function stopMotion() {
+      animations.forEach(effect => effect.cancel());
+      animations = [];
+      track.classList.remove('is-moving');
+    }
+    function goTo(i, instant = false) {
+      if (!slides.length) return;
+      stopMotion();
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      const outgoing = slides[current];
+      const incoming = slides[i];
+      const direction = Math.sign(i - current);
+      const from = track.scrollLeft;
+      const start = position(current);
+      const target = position(i);
+      update(i);
+      if (!instant) selected = incoming;
+      if (instant || Math.abs(target - from) < 1 || reduced.matches || !incoming.animate || !track.clientWidth) {
+        track.scrollLeft = target;
+        return;
+      }
+      // Snap to the destination first. Only the two real cards move, even on long jumps.
+      track.classList.add('is-moving');
       track.scrollLeft = target;
-      return;
+      const width = track.clientWidth;
+      const distance = Math.min(width, Math.abs(target - from));
+      const timing = {duration:direction ? 440 : 200, easing:'cubic-bezier(.22,.72,.2,1)'};
+      if (direction) {
+        const offset = target - start;
+        animations.push(outgoing.animate([
+          {transform:'translateX(' + (target - from) + 'px)', zIndex:1},
+          {transform:'translateX(' + (offset - direction * width * .18) + 'px) scale(.93)', opacity:.28, zIndex:1}
+        ], timing));
+      }
+      const shift = Math.sign(target - from) * distance;
+      const top = incoming.animate([
+        {transform:'translateX(' + shift + 'px)', zIndex:2},
+        {transform:'translateX(0)', zIndex:2}
+      ], timing);
+      animations.push(top);
+      top.onfinish = () => { if (animations.includes(top)) stopMotion(); };
     }
-    track.classList.add('is-moving');
-    const start = performance.now();
-    function frame(now) {
-      const progress = Math.min((now - start) / 400, 1);
-      track.scrollLeft = from + (target - from) * (1 - (1 - progress) ** 3);
-      if (progress < 1) animation = requestAnimationFrame(frame);
-      else { stopAnimation(); track.scrollLeft = target; }
-    }
-    animation = requestAnimationFrame(frame);
-  }
-  previous.addEventListener('click', () => goTo(current - 1));
-  next.addEventListener('click', () => goTo(current + 1));
-  group.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input, textarea, select')) return;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-      event.preventDefault();
-      goTo(current + (event.key === 'ArrowRight' ? 1 : -1));
-    }
-  });
-  let scrollFrame = 0;
-  track.addEventListener('scroll', () => {
-    if (animation || drag || scrollFrame) return;
-    scrollFrame = requestAnimationFrame(() => {
-      scrollFrame = 0;
-      if (animation || drag) return;
-      const nearest = slides.reduce((best, _, i) => Math.abs(position(i) - track.scrollLeft) < Math.abs(position(best) - track.scrollLeft) ? i : best, 0);
-      if (nearest !== current) update(nearest);
+    previous.onclick = () => goTo(current - 1);
+    next.onclick = () => goTo(current + 1);
+    group.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input,textarea,select')) return;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        goTo(current + (event.key === 'ArrowRight' ? 1 : -1));
+      }
     });
-  }, { passive: true });
-  track.addEventListener('pointerdown', event => {
-    if (event.pointerType !== 'mouse') { stopAnimation(); return; }
-    if (event.button !== 0 || event.target.closest('a, button, summary, input, textarea, select')) return;
-    stopAnimation();
-    suppressClick = false;
-    drag = { x: event.clientX, left: track.scrollLeft, index: current, moved: false };
-    track.setPointerCapture(event.pointerId);
-  });
-  track.addEventListener('pointermove', event => {
-    if (!drag) return;
-    const delta = event.clientX - drag.x;
-    if (Math.abs(delta) > 6) {
-      drag.moved = true;
-      track.classList.add('is-moving', 'is-dragging');
-      track.scrollLeft = drag.left - delta;
+    track.addEventListener('scroll', () => {
+      if (animations.length || drag || scrollFrame) return;
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        if (animations.length || drag || !track.clientWidth || !slides.length) return;
+        const nearest = slides.reduce((best, _, i) =>
+          Math.abs(position(i) - track.scrollLeft) < Math.abs(position(best) - track.scrollLeft) ? i : best, 0);
+        if (nearest !== current) {
+          update(nearest);
+          selected = slides[nearest];
+        }
+      });
+    }, {passive:true});
+    track.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'mouse') { stopMotion(); return; }
+      if (event.button !== 0 || event.target.closest('a,button,summary,input,textarea,select') || slides.length < 2) return;
+      stopMotion();
+      drag = {x:event.clientX, left:track.scrollLeft};
+      track.setPointerCapture(event.pointerId);
+    });
+    track.addEventListener('pointermove', event => {
+      if (!drag) return;
+      const delta = event.clientX - drag.x;
+      if (Math.abs(delta) > 6) {
+        track.classList.add('is-moving', 'is-dragging');
+        track.scrollLeft = drag.left - delta;
+      }
+    });
+    function finishDrag(event) {
+      if (!drag) return;
+      const delta = track.scrollLeft - drag.left;
+      drag = null;
+      track.classList.remove('is-dragging');
+      if (track.hasPointerCapture(event.pointerId)) track.releasePointerCapture(event.pointerId);
+      const step = event.type !== 'pointercancel' && Math.abs(delta) > Math.min(80, track.clientWidth * .15) ? Math.sign(delta) : 0;
+      goTo(current + step);
     }
-  });
-  function finishDrag(event) {
-    if (!drag) return;
-    const previousDrag = drag;
-    drag = null;
-    suppressClick = previousDrag.moved;
-    track.classList.remove('is-dragging');
-    if (track.hasPointerCapture(event.pointerId)) track.releasePointerCapture(event.pointerId);
-    const delta = track.scrollLeft - previousDrag.left;
-    const step = event.type !== 'pointercancel' && Math.abs(delta) > Math.min(80, track.clientWidth * .15) ? Math.sign(delta) : 0;
-    goTo(previousDrag.index + step);
-    setTimeout(() => { suppressClick = false; }, 0);
+    track.addEventListener('pointerup', finishDrag);
+    track.addEventListener('pointercancel', finishDrag);
+    let width;
+    new ResizeObserver(() => {
+      if (track.clientWidth === width) return;
+      width = track.clientWidth;
+      if (width) goTo(current, true);
+    }).observe(track);
+    reduced.addEventListener('change', () => goTo(current, true));
+
+    function filter(category) {
+      stopMotion();
+      const last = slides[current];
+      slides = cards.filter(card => category === 'All' || card.dataset.category === category);
+      cards.forEach(card => {
+        const excluded = !slides.includes(card);
+        card.hidden = card.inert = buttons.get(card).hidden = excluded;
+      });
+      group.hidden = !slides.length;
+      group.dataset.projectCount = String(slides.length);
+      picker.hidden = controls.hidden = slides.length < 2;
+      steps.replaceChildren();
+      slides.forEach((card, i) => {
+        const name = card.querySelector('.project-title').textContent;
+        card.setAttribute('aria-label', (i + 1) + ' of ' + slides.length + ': ' + name);
+        buttons.get(card).textContent = pad(i + 1) + ' / ' + name;
+        steps.append(document.createElement('span'));
+      });
+      current = Math.max(0, slides.indexOf(last));
+      goTo(current, true);
+    }
+    return {filter};
   }
-  track.addEventListener('pointerup', finishDrag);
-  track.addEventListener('pointercancel', finishDrag);
-  track.addEventListener('click', event => {
-    if (suppressClick) { event.preventDefault(); event.stopPropagation(); }
-  }, true);
-  group.classList.add('project-carousel');
-  group.setAttribute('aria-roledescription', 'carousel');
-  track.tabIndex = 0;
-  track.setAttribute('aria-label', `${group.querySelector('.project-group-heading h3').textContent}. Use left and right arrow keys to navigate.`);
-  group.dataset.projectCount = String(slides.length);
-  picker.hidden = false;
-  group.querySelector('.project-carousel-controls').hidden = slides.length < 2;
-  // Slides can differ in height. Only a width change needs to reset the snap position.
-  let trackWidth = track.clientWidth;
-  new ResizeObserver(() => {
-    if (track.clientWidth === trackWidth) return;
-    trackWidth = track.clientWidth;
-    goTo(current, true);
-  }).observe(track);
-  reducedMotion.addEventListener('change', () => goTo(current, true));
-  update(0);
-});
+
+  // Full-viewport dialog remains usable when browser fullscreen is unavailable.
+  const viewer = document.querySelector('#showcase');
+  const launch = tools.querySelector('.show-launch');
+  if (!viewer?.showModal) { launch.hidden = true; return; }
+  const image = viewer.querySelector('img');
+  const [back, forward] = viewer.querySelectorAll('.show-nav button');
+  let collection, index, touchX, touchY, ownsScreen = false;
+  function show(i) {
+    const direction = Math.sign(i - index);
+    index = (i + collection.length) % collection.length;
+    const card = collection[index];
+    const source = card.querySelector('.browser-screen img');
+    const group = card.closest('[data-project-carousel]').querySelector('h3').textContent;
+    viewer.querySelector('.show-label').textContent = group + ' / ' + card.dataset.category;
+    viewer.querySelector('h2').textContent = card.querySelector('.project-title').textContent;
+    viewer.querySelector('.show-nav span').textContent = pad(index + 1) + ' / ' + pad(collection.length);
+    viewer.querySelector('.show-links').replaceChildren(...Array.from(card.querySelectorAll('.project-links a'), link => {
+      const action = link.cloneNode(true);
+      action.removeAttribute('class');
+      return action;
+    }));
+    viewer.querySelector('.show-caption p').textContent = card.querySelector('.project-content > p:not(.eyebrow)').textContent;
+    viewer.querySelector('.show-caption ul').replaceChildren(...Array.from(card.querySelectorAll('.tags li'), tag => tag.cloneNode(true)));
+    image.alt = source.alt;
+    image.src = source.src;
+    image.getAnimations?.().forEach(effect => effect.cancel());
+    if (direction && !reduced.matches && image.animate) image.animate([
+      {opacity:.3, transform:'translateX(' + direction * 6 + '%) scale(.96)'}, {opacity:1, transform:'none'}
+    ], {duration:320, easing:'ease-out'});
+  }
+  launch.onclick = () => {
+    collection = [...document.querySelectorAll('#projects article.project:not([hidden])')];
+    index = Math.max(0, collection.indexOf(selected));
+    viewer.querySelector('.show-nav').hidden = collection.length === 1;
+    show(index);
+    viewer.showModal();
+    if (document.fullscreenEnabled && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen().then(() => {
+        ownsScreen = true;
+        if (!viewer.open) document.exitFullscreen();
+      }).catch(() => { /* Keep the viewport dialog. */ });
+    }
+  };
+  viewer.addEventListener('close', () => {
+    if (ownsScreen && document.fullscreenElement) document.exitFullscreen();
+    ownsScreen = false;
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if (ownsScreen && !document.fullscreenElement) viewer.close();
+  });
+  window.addEventListener('hashchange', () => { if (viewer.open) viewer.close(); });
+  viewer.querySelector('.show-close').onclick = () => viewer.close();
+  back.onclick = () => show(index - 1);
+  forward.onclick = () => show(index + 1);
+  viewer.onkeydown = event => {
+    if (event.altKey || event.metaKey || event.ctrlKey || collection.length === 1) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      show(index + (event.key === 'ArrowRight' ? 1 : -1));
+    }
+  };
+  viewer.ontouchstart = event => {
+    touchX = event.touches.length === 1 ? event.touches[0].clientX : null;
+    touchY = event.touches[0].clientY;
+  };
+  viewer.ontouchend = event => {
+    if (touchX === null || collection.length < 2) return;
+    const dx = event.changedTouches[0].clientX - touchX;
+    const dy = event.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) show(index - Math.sign(dx));
+  };
+})();
