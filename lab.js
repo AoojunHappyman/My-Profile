@@ -142,10 +142,15 @@
     });
     const previous = button('← Previous', () => activate(current-1));
     const next = button('Next →', () => activate(current+1));
-    const source = cards.get(name).querySelector('a[href*="github.com/"]').cloneNode(true);
-    source.textContent = name === 'SAITOR' ? 'GitHub (restricted) ↗' : 'GitHub ↗';
-    source.className = '';
-    $('.route-controls').append(previous,source,next);
+    const controls = $('.route-controls');
+    controls.append(previous);
+    const source = card.querySelector('a[href*="github.com/"]')?.cloneNode(true);
+    if (source) {
+      source.textContent = 'GitHub ↗';
+      source.className = '';
+      controls.append(source);
+    }
+    controls.append(next);
     function activate(index) {
       current = index;
       nodes.forEach((node,i)=>node.setAttribute('aria-pressed', String(i===index)));

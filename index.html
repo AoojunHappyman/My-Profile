@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="workspace.css?v=nav-01">
 <script src="workspace.js?v=polish-01" defer></script>
 <link rel="stylesheet" href="lab.css?v=polish-01">
-<script src="lab.js?v=saitor-01" defer></script>
+<script src="lab.js?v=saitor-02" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -137,11 +137,33 @@
 <div class="project-grid" id="team-project-track">
 <article class="project">
 <div class="project-browser-visual"><figure class="browser-preview">
+<div class="browser-toolbar" aria-hidden="true"><span class="browser-dots"><i></i><i></i><i></i></span><span class="browser-address">SAITOR</span><span class="browser-menu">···</span></div>
+<a class="browser-screen" href="saitor-preview.png" target="_blank" rel="noopener noreferrer" aria-label="View larger screenshot of SAITOR"><img src="saitor-preview.png" width="1917" height="907" loading="lazy" alt="SAITOR second-hand clothing storefront with a featured T-shirt and a link to explore the catalog"></a>
+<figcaption>STOREFRONT PREVIEW <a href="saitor-preview.png" target="_blank" rel="noopener noreferrer">Expand preview ⤢</a></figcaption>
+</figure></div>
+<div class="project-content"><span class="project-number" aria-hidden="true">01 /</span><p class="eyebrow">TEAM PROJECT / WEB APPLICATION</p><h4 class="project-title">SAITOR</h4>
+<p>SAITOR is a second-hand clothing shop built for <strong>ITDS241 Web Applications and Technology</strong> at Mahidol University. Customers can search the catalog and view product details. After signing in, admins can add, edit and delete products and admin accounts.</p>
+<ul class="tags" aria-label="Project technologies"><li>JavaScript</li><li>Node.js</li><li>Express</li><li>MySQL</li><li>Vercel</li></ul>
+<div class="project-highlights"><h5>KEY HIGHLIGHTS</h5><ul>
+<li>Built admin forms for managing product details, prices and photos.</li>
+<li>Implemented product API endpoints that require admins to sign in before changing listings.</li>
+<li>Prepared seed data so the team could test catalog searches and edits with populated listings.</li>
+</ul></div>
+<div class="project-role-summary">
+  <span class="eyebrow">MY CONTRIBUTION</span>
+  <p>I built the admin pages for adding, editing and deleting products and the web service that connects them to MySQL. I also prepared the initial product data and deployed the storefront to Vercel.</p>
+</div>
+<details class="project-details"><summary>View project details <span>+</span></summary><div><h5>Keeping listings and photos in sync</h5><p>When an admin adds or edits a listing, the service saves the product and its images in one database transaction. If a write fails, the service rolls back the changes so shoppers don’t see a partially updated listing.</p></div></details>
+<div class="project-links"><a class="button primary" href="https://saitor-shop.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open SAITOR live demo in a new tab">Live Demo <span aria-hidden="true">↗</span></a></div>
+</div></article>
+
+<article class="project">
+<div class="project-browser-visual"><figure class="browser-preview">
 <div class="browser-toolbar" aria-hidden="true"><span class="browser-dots"><i></i><i></i><i></i></span><span class="browser-address">CondoFlow</span><span class="browser-menu">···</span></div>
 <a class="browser-screen" href="condoflow-browser-preview.png" target="_blank" rel="noopener noreferrer" aria-label="View larger screenshot of CondoFlow"><img src="condoflow-browser-preview.png" width="1917" height="908" loading="lazy" alt="CondoFlow prototype showing an administrator dashboard for condominium units, tenants, billing and maintenance"></a>
 <figcaption>PROTOTYPE PREVIEW <a href="condoflow-browser-preview.png" target="_blank" rel="noopener noreferrer">Expand preview ⤢</a></figcaption>
 </figure></div>
-<div class="project-content"><span class="project-number" aria-hidden="true">01 /</span><p class="eyebrow">TEAM PROJECT / INTERACTIVE PROTOTYPE</p><h4 class="project-title">CondoFlow</h4>
+<div class="project-content"><span class="project-number" aria-hidden="true">02 /</span><p class="eyebrow">TEAM PROJECT / INTERACTIVE PROTOTYPE</p><h4 class="project-title">CondoFlow</h4>
 <p>A condominium unit and tenant management prototype developed as a team project for ITDS262 Software Engineering Lab. It brings together workflows for administrators, owners, tenants, and general users.</p>
 <p>The interactive prototype covers unit and lease management, billing, payment review, maintenance requests, and parcel tracking, using local browser storage for demo data.</p>
 <ul class="tags" aria-label="Project technologies"><li>React</li><li>TypeScript</li><li>Vite</li><li>Tailwind CSS</li><li>Recharts</li><li>Local Storage</li></ul>
@@ -156,7 +178,7 @@
 <a class="browser-screen" href="starbucks-database-preview.png" target="_blank" rel="noopener noreferrer" aria-label="View larger ER diagram for STARBUCKS DB SYSTEM"><img src="starbucks-database-preview.png" width="1534" height="690" loading="lazy" alt="Starbucks ER diagram showing customers, orders, products, branches, payments, rewards and inventory relationships"></a>
 <figcaption>ER/EER DIAGRAM <a href="starbucks-database-preview.png" target="_blank" rel="noopener noreferrer">Expand preview ⤢</a></figcaption>
 </figure></div>
-<div class="project-content"><span class="project-number" aria-hidden="true">02 /</span><p class="eyebrow">TEAM PROJECT / DATABASE DESIGN</p><h4 class="project-title">STARBUCKS DB SYSTEM</h4>
+<div class="project-content"><span class="project-number" aria-hidden="true">03 /</span><p class="eyebrow">TEAM PROJECT / DATABASE DESIGN</p><h4 class="project-title">STARBUCKS DB SYSTEM</h4>
 <p>A team database design project for ITDS221 Database Management Systems at Mahidol University, modelling Starbucks beverage ordering, inventory management, and Rewards membership workflows.</p>
 <p>The project translates business rules into ER/EER diagrams and a relational schema, with third normal form (3NF) normalization and a data dictionary documenting entity attributes.</p>
 <ul class="tags" aria-label="Project concepts"><li>Database Design</li><li>ER/EER Modelling</li><li>Relational Schema</li><li>Normalization (3NF)</li><li>Business Rules</li><li>Data Dictionary</li></ul>
@@ -167,29 +189,6 @@
 </div>
 <details class="project-details"><summary>View project details <span>+</span></summary><div><h5>From business processes to a relational model</h5><p>The repository includes the project report, original and revised ER/EER diagrams, relational schema, and data dictionary. The deliverable focuses on database analysis and design.</p></div></details>
 <div class="project-links"><a class="button" href="https://github.com/AoojunHappyman/Starbucks-Database-Systems" target="_blank" rel="noopener noreferrer" aria-label="View STARBUCKS DB SYSTEM project on GitHub">GitHub <span aria-hidden="true">↗</span></a></div>
-</div></article>
-
-<article class="project">
-<div class="project-browser-visual"><figure class="browser-preview">
-<div class="browser-toolbar" aria-hidden="true"><span class="browser-dots"><i></i><i></i><i></i></span><span class="browser-address">SAITOR</span><span class="browser-menu">···</span></div>
-<a class="browser-screen" href="saitor-preview.png" target="_blank" rel="noopener noreferrer" aria-label="View larger screenshot of SAITOR"><img src="saitor-preview.png" width="1917" height="907" loading="lazy" alt="SAITOR second-hand clothing storefront with a featured T-shirt and a link to explore the catalog"></a>
-<figcaption>STOREFRONT PREVIEW <a href="saitor-preview.png" target="_blank" rel="noopener noreferrer">Expand preview ⤢</a></figcaption>
-</figure></div>
-<div class="project-content"><span class="project-number" aria-hidden="true">03 /</span><p class="eyebrow">TEAM PROJECT / WEB APPLICATION</p><h4 class="project-title">SAITOR</h4>
-<p>Our team built a second-hand clothing shop for <strong>ITDS241 Web Applications and Technology</strong> at Mahidol University. Shoppers can filter the catalog and check each item’s photos, condition and rating.</p>
-<ul class="tags" aria-label="Project technologies"><li>JavaScript</li><li>Node.js</li><li>Express</li><li>MySQL</li><li>Vercel</li></ul>
-<div class="project-highlights"><h5>KEY HIGHLIGHTS</h5><ul>
-<li>Built admin forms for managing product details, prices and photos.</li>
-<li>Implemented product API endpoints that require admins to sign in before changing listings.</li>
-<li>Prepared seed data so the team could test catalog searches and edits with populated listings.</li>
-</ul></div>
-<div class="project-role-summary">
-  <span class="eyebrow">MY CONTRIBUTION</span>
-  <p>I built the admin pages for adding, editing and deleting products and the web service that connects them to MySQL. I also prepared the initial product data and deployed the storefront to Vercel.</p>
-</div>
-<details class="project-details"><summary>View project details <span>+</span></summary><div><h5>Keeping listings and photos in sync</h5><p>When an admin adds or edits a listing, the service saves the product and its images in one database transaction. If a write fails, the service rolls back the changes so shoppers don’t see a partially updated listing.</p></div></details>
-<div class="project-links"><a class="button primary" href="https://saitor-shop.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open SAITOR live demo in a new tab">Live Demo <span aria-hidden="true">↗</span></a><a class="button" href="https://github.com/AoojunHappyman/SAITOR" target="_blank" rel="noopener noreferrer" aria-label="View SAITOR on GitHub (access required)">GitHub <span aria-hidden="true">↗</span></a></div>
-<p class="demo-note">The demo is public. Repository access requires permission.</p>
 </div></article>
 </div>
 <div class="project-carousel-controls" hidden><button aria-label="Previous project" class="project-prev" type="button" aria-controls="team-project-track">←</button><div class="slide-status"><span class="project-carousel-counter" role="status" aria-live="polite" aria-atomic="true"></span><div class="slide-steps" aria-hidden="true"></div></div><button aria-label="Next project" class="project-next" type="button" aria-controls="team-project-track">→</button></div>
