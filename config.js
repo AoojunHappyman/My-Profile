@@ -208,6 +208,9 @@ const readingProgress = document.createElement('div');
 readingProgress.className = 'reading-progress';
 readingProgress.setAttribute('aria-hidden', 'true');
 document.body.append(readingProgress);
+const compactScreen = matchMedia('(max-width: 900px)');
+let lastScrollY = 0;
+let scrollingUp = false;
 let progressFrame = 0;
 function updateReadingProgress() {
   progressFrame = 0;
@@ -221,7 +224,13 @@ function updateReadingProgress() {
       toTop.style.setProperty('--read', value);
       toTop.setAttribute('aria-label', 'Back to top, ' + value + ' scrolled');
     }
-    toTop.hidden = window.scrollY < 240;
+    // Leave narrow screens clear while reading down the page.
+    if (Math.abs(window.scrollY - lastScrollY) > 8) {
+      scrollingUp = window.scrollY < lastScrollY;
+      lastScrollY = window.scrollY;
+    }
+    const nearEnd = distance - window.scrollY < 100;
+    toTop.hidden = window.scrollY < 240 || (compactScreen.matches && !scrollingUp && !nearEnd);
   }
 }
 function scheduleReadingProgress() {

@@ -172,7 +172,7 @@
 
   function animate(now) {
     if (now - last >= 1000 / 30) {
-      rotation += Math.min(50, now - last) * .00023;
+      rotation += Math.min(50, now - last) * .00015;
       angle += (.22 + pointerX - angle) * .12;
       tilt += (-.35 + pointerY - tilt) * .12;
       draw(Math.min(50, now-last));

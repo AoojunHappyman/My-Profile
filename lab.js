@@ -54,10 +54,14 @@
     const skills = [...card.querySelectorAll('.tags li')].map(li=>li.textContent).join(', ');
     rows.push([name, projects[name]?.[0] || 'Other', card.closest('#team-projects') ? 'Team' : 'Personal', skills]);
     if (!projects[name]) continue;
-    const launch = button('View architecture', () => architecture(name));
+    const launch = button('Details & architecture', () => architecture(name));
     launch.className = 'architecture-link';
     launch.setAttribute('aria-haspopup','dialog');
-    card.querySelector('.project-details').before(launch);
+    const details = card.querySelector('.project-details');
+    details.hidden = true;
+    const highlights = card.querySelector('.project-highlights');
+    if (highlights) highlights.hidden = true;
+    card.querySelector('.project-links').append(launch);
   }
 
   function button(text, action) {
@@ -94,20 +98,39 @@
   });
 
   function architecture(name) {
-    open('architecture', 'Project architecture');
+    open('architecture', 'Project details');
     const [,label,steps] = projects[name];
     body.innerHTML = '<select aria-label="Select a project"></select><p class="lab-caption"></p><div class="route"></div><div class="stage" aria-live="polite"></div><div class="route-controls"></div>';
     const select = body.querySelector('select');
     for (const project of cards.keys()) if (projects[project]) select.add(new Option(project,project));
     select.value = name;
     select.onchange = () => architecture(select.value);
-    $('.lab-caption').textContent = label + ' / Select a step';
+    const card = cards.get(name);
+    const notes = card.querySelector('.project-details > div').cloneNode(true);
+    notes.className = 'project-notes';
+    const highlights = card.querySelector('.project-highlights')?.cloneNode(true);
+    if (highlights) {
+      highlights.hidden = false;
+      notes.prepend(highlights);
+    }
+    // The interactive route already presents the five stages of the static fallback.
+    const pipeline = notes.querySelector('.data-pipeline');
+    if (pipeline) {
+      pipeline.remove();
+      const route = body.querySelector('.route');
+      route.classList.add('pipeline-route');
+      route.setAttribute('role', 'group');
+      route.setAttribute('aria-label', 'Data pipeline');
+    }
+    body.append(notes);
+    $('.lab-caption').textContent = 'Architecture / ' + label;
     let current = 0;
     const nodes = steps.map(([kind,tech],i) => {
       const node = button('', () => activate(i));
       const caption = document.createElement('small');
       caption.textContent = '0'+(i+1)+' / '+kind;
       node.append(caption,tech);
+      if (pipeline) node.style.setProperty('--step', i);
       $('.route').append(node);
       return node;
     });

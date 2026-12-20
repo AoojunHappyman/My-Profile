@@ -10,6 +10,8 @@ document.querySelectorAll('[data-project-carousel]').forEach(group => {
   const next = group.querySelector('.project-next');
   const counter = group.querySelector('.project-carousel-counter');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const steps = group.querySelector('.slide-steps');
+  const segments = slides.map(() => steps.appendChild(document.createElement('span')));
   let current = 0;
   let animation = 0;
   let drag = null;
@@ -38,6 +40,7 @@ document.querySelectorAll('[data-project-carousel]').forEach(group => {
     slides.forEach((slide, i) => {
       if (i !== index && slide.contains(document.activeElement)) track.focus({ preventScroll: true });
       slide.inert = i !== index;
+      segments[i].classList.toggle('current', i === index);
       choices[i].setAttribute('aria-current', String(i === index));
     });
   }
@@ -125,9 +128,14 @@ document.querySelectorAll('[data-project-carousel]').forEach(group => {
   track.setAttribute('aria-label', `${group.querySelector('.project-group-heading h3').textContent}. Use left and right arrow keys to navigate.`);
   group.dataset.projectCount = String(slides.length);
   picker.hidden = false;
-  group.querySelector('.project-carousel-controls').hidden = false;
-  group.querySelector('.project-swipe-hint').hidden = slides.length < 2;
-  new ResizeObserver(() => goTo(current, true)).observe(track);
+  group.querySelector('.project-carousel-controls').hidden = slides.length < 2;
+  // Slides can differ in height. Only a width change needs to reset the snap position.
+  let trackWidth = track.clientWidth;
+  new ResizeObserver(() => {
+    if (track.clientWidth === trackWidth) return;
+    trackWidth = track.clientWidth;
+    goTo(current, true);
+  }).observe(track);
   reducedMotion.addEventListener('change', () => goTo(current, true));
   update(0);
 });

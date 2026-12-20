@@ -1,21 +1,18 @@
 /* Entry points */
-.identity-controls #sql-launch { color: var(--accent); }
-.identity-controls #sql-launch:hover { color: var(--on-highlight); }
 .identity-controls button { padding-inline: clamp(7px,1vw,16px); }
 .architecture-link {
-  align-self: flex-start;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 16px 0;
-  padding: 10px 12px;
+  min-height: 42px;
+  padding: 0;
   background: transparent;
-  border: 1px solid var(--line);
-  color: var(--accent);
-  font: bold 13px Consolas, monospace;
+  border: 0;
+  color: var(--muted);
+  font: 550 13px Inter, sans-serif;
 }
-.architecture-link::before { content: '□─◇─□'; }
-.architecture-link:hover { border-color: currentColor; background: var(--bg); }
+.architecture-link::after { content: ' +'; color: var(--accent); }
+.architecture-link:hover { color: var(--text); }
+.project-notes { border-top: 1px solid var(--line); margin-top: 24px; font: 14px/1.65 Inter, sans-serif; }
+.project-notes > h5 { margin: 22px 0 6px; font-size: 16px; color: var(--text); }
+.project-notes p { margin: 0; color: var(--muted); }
 #workspace .desk-links button { color: var(--accent); background: transparent; font: bold 14px Consolas,monospace; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 5px; }
 
 /* Globe instrument panel */
@@ -118,11 +115,14 @@ body:has(#lab[open],#rain[open]) { overflow: hidden; }
 #options small { white-space: nowrap; }
 
 /* Skill tree */
-.skill-group .tags li:has(button) { position: relative; border-color: color-mix(in srgb, var(--accent) 48%, var(--line)); }
+.skill-group .tags li:has(button) { position: relative; }
 .skill-group .tags button { font: inherit; padding: 0; border: 0; background: transparent; color: inherit; }
 .skill-group .tags button::before { content: ''; position: absolute; inset: 0; }
-.skill-group .tags button::after { content: '↗'; margin-left: 4px; color: var(--accent); }
-#skills .tags li:hover button::after { color: inherit; }
+.skill-group .tags button::after { content: '↗'; position: absolute; top: -7px; right: -5px; color: var(--accent); background: var(--bg); line-height: 1; opacity: 0; }
+.skill-group .tags li:is(:hover,:focus-within) button::after { opacity: 1; }
+@media (hover: none) {
+  .skill-group .tags button { text-decoration: underline dotted; text-underline-offset: 4px; }
+}
 .tree-tabs, .tree-tools, .tree-projects { display: flex; justify-content: center; gap: 12px; }
 .tree-tabs { margin-bottom: 20px; }
 #lab .tree-tabs button[aria-pressed=true] { color: var(--accent); border-color: currentColor; }
@@ -176,6 +176,16 @@ body:has(#lab[open],#rain[open]) { overflow: hidden; }
 .route { display: flex; gap: 22px; }
 #lab .route button { flex: 1; text-align: left; position: relative; padding: 12px 9px; font: 700 14px/1.5 Inter,sans-serif; min-width: 0; overflow-wrap: anywhere; }
 .route button + button::before { content: '→'; position: absolute; top: 50%; left: -12px; transform: translate(-50%,-50%); color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .pipeline-route button + button::before {
+    animation: pipeline-pulse .65s ease-in-out both;
+    animation-delay: calc(var(--step) * .28s);
+  }
+}
+@keyframes pipeline-pulse {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; text-shadow: 0 0 6px currentColor; }
+}
 #lab .route small { display: block; margin-bottom: 6px; font-size: 11px; }
 .stage { border-left: 3px solid var(--accent); margin: 22px 0; padding: 14px 18px; font: 15px/1.65 Inter,sans-serif; color: var(--muted); background: var(--surface); min-height: 128px; }
 .stage strong { display: block; color: var(--text); margin-bottom: 6px; }

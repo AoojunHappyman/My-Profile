@@ -94,8 +94,9 @@
         actions.append(openDiagram);
       }
       editor.append(element('h2', title), actions, preview);
-      for (const node of card.querySelectorAll('.project-content > p:not(.eyebrow,.demo-note,.project-demo-guide), .tags, .project-highlights, .project-contribution, .project-role-summary, .project-details')) {
+      for (const node of card.querySelectorAll('.project-content > p:not(.eyebrow,.demo-note,.project-demo-guide), .tags, .project-highlights, .project-contribution, .project-role-summary')) {
         const copy = node.cloneNode(true);
+        copy.hidden = false;
         copy.querySelectorAll('[id]').forEach(child => child.removeAttribute('id'));
         copy.querySelectorAll('[aria-labelledby]').forEach(child => child.removeAttribute('aria-labelledby'));
         editor.append(copy);

@@ -86,6 +86,18 @@
   }
   toggle.hidden = false;
   toggle.onclick = () => setPlaying(!ticker.classList.contains('playing'));
+  // Suspend the marquee while it is off screen or covered by a dialog.
+  let stripVisible = false;
+  function syncTicker() {
+    ticker.classList.toggle('offstage', !stripVisible || document.hidden || !!document.querySelector('dialog[open]'));
+  }
+  new IntersectionObserver(([entry]) => {
+    stripVisible = entry.isIntersecting;
+    syncTicker();
+  }).observe(ticker);
+  const layers = new MutationObserver(syncTicker);
+  document.querySelectorAll('dialog').forEach(dialog => layers.observe(dialog, {attributes:true, attributeFilter:['open']}));
+  document.addEventListener('visibilitychange',syncTicker);
   setPlaying(!reduced.matches);
   reduced.addEventListener('change', () => setPlaying(!reduced.matches));
 
@@ -120,7 +132,7 @@
           if (char === ' ' || index < step) return char;
           return symbols[Math.floor(Math.random()*symbols.length)];
         }).join('');
-        step += 3;
+        step += 5;
         if (step > original.length || reduced.matches) {
           clearInterval(timer);
           timer = null;
@@ -131,6 +143,6 @@
     }
     label.addEventListener('scramble', play);
     label.addEventListener('pointerenter', play);
-    observer.observe(label);
+    if (!label.closest('.hero')) observer.observe(label);
   }
 })();
