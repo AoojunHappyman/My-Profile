@@ -1,19 +1,45 @@
 'use strict';
-const menuButton = document.querySelector('.menu-toggle');
 const navLinks = document.querySelector('.nav-links');
-if (menuButton && navLinks) {
-  menuButton.hidden = false;
-  const setMenu = (open) => { menuButton.setAttribute('aria-expanded', String(open)); navLinks.dataset.collapsed = String(!open); };
-  setMenu(false);
-  menuButton.addEventListener('click', () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true'));
-  navLinks.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') { setMenu(false); menuButton.focus(); } });
-  matchMedia('(min-width: 901px)').addEventListener('change', () => setMenu(false));
+const more = document.querySelector('.nav-more');
+if (more && navLinks) {
+  const compact = matchMedia('(max-width: 900px)');
+  const trigger = more.querySelector('summary');
+  const panel = more.querySelector('.nav-panel');
+  function layoutNav() {
+    more.open = false;
+    if (compact.matches) panel.prepend(navLinks);
+    else more.parentElement.before(navLinks);
+  }
+  layoutNav();
+  compact.addEventListener('change', layoutNav);
+  document.addEventListener('click', event => {
+    if (more.open && !more.contains(event.target)) more.open = false;
+  });
+  document.addEventListener('focusin', event => {
+    if (more.open && !more.contains(event.target)) more.open = false;
+  });
+  more.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && more.open) {
+      more.open = false;
+      trigger.focus();
+    }
+  });
+  panel.addEventListener('click', event => {
+    if (!more.open || !event.target.closest('button, a')) return;
+    more.open = false;
+    trigger.focus({preventScroll:true});
+  }, true);
 }
 const themeButton = document.querySelector('.theme-toggle');
 if (themeButton) {
   themeButton.hidden = false;
-  const setTheme = light => { document.body.classList.toggle('light', light); themeButton.setAttribute('aria-label', `Switch to ${light ? 'dark' : 'light'} theme`); };
+  const setTheme = light => {
+    document.body.classList.toggle('light', light);
+    const label = light ? 'Switch to dark theme' : 'Switch to light theme';
+    themeButton.setAttribute('aria-label', label);
+    const caption = themeButton.querySelector('.theme-label');
+    if (caption) caption.textContent = label;
+  };
   try { setTheme(localStorage.getItem('portfolio-theme') === 'light'); } catch { /* Storage is optional. */ }
   themeButton.addEventListener('click', () => { const light = !document.body.classList.contains('light'); setTheme(light); try { localStorage.setItem('portfolio-theme', light ? 'light' : 'dark'); } catch { /* Keep the theme for this visit. */ } });
 }
@@ -50,7 +76,9 @@ if (navLinks && 'IntersectionObserver' in window) {
   function observeSections() {
     sectionObserver?.disconnect();
     endObserver?.disconnect();
-    const line = Math.min(Math.ceil(header.getBoundingClientRect().height) + 24, innerHeight - 2);
+    // Keep the reading line inside the section after a jump on short mobile headers.
+    const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const line = Math.min(Math.max(Math.ceil(header.getBoundingClientRect().height) + 24, offset + 2), innerHeight - 2);
     const updateActive = () => {
       const atEnd = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 2;
       const section = atEnd ? sections[sections.length - 1] : sections.find(section => {

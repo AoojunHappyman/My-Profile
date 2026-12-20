@@ -1,17 +1,4 @@
 /* Entry points */
-#commands:not([hidden]) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 10px;
-  height: 44px;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--line);
-}
-#commands kbd { font: 12px Consolas,monospace; }
-#commands:hover { color: var(--accent); border-color: currentColor; }
 .identity-controls #sql-launch { color: var(--accent); }
 .identity-controls #sql-launch:hover { color: var(--on-highlight); }
 .identity-controls button { padding-inline: clamp(7px,1vw,16px); }
@@ -161,9 +148,6 @@ body:has(#lab[open],#rain[open]) { overflow: hidden; }
 #rain p { margin: 20px 0; letter-spacing: 2px; color: inherit; }
 #rain button { padding: 12px 22px; color: #030a06; background: #c8ff5a; font-weight: bold; border: none; }
 
-@media(max-width:1160px) {
-  #commands kbd { display: none; }
-}
 @media(max-width:760px) {
   .route { flex-direction: column; gap: 12px; }
   #lab .route button { display: grid; grid-template-columns: 36% 1fr; align-items: center; padding: 9px; font-size: 13px; }
@@ -180,11 +164,9 @@ body:has(#lab[open],#rain[open]) { overflow: hidden; }
   .sculpture .model-controls { left: 2%; }
   .sculpture .knot-label { width: 90px; }
   .identity-controls button { font-size: 10px; padding-inline: 3px; }
-  #commands:not([hidden]) { padding-inline: 7px; }
 }
 @media(max-width:360px) {
-  .menu-toggle span, .globe-hint { display: none; }
-  .menu-toggle { padding-inline: 7px; }
+  .globe-hint { display: none; }
   .identity-controls button { font-size: 9px; }
 }
 @media(prefers-reduced-motion:reduce) {
