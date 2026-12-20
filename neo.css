@@ -667,15 +667,14 @@ body:has(#showcase[open]) { overflow:hidden; }
   border: 1px solid var(--line); background: var(--surface); padding: clamp(22px, 2.5vw, 36px);
 }
 .project-carousel .project-browser-visual {
-  position: static; min-height: 0; align-self: center; width: 100%; padding: 5%; margin: 0;
+  position:relative; top:auto; isolation:isolate; min-height: 0; align-self: center; width: 100%; padding: 5%; margin: 0;
   background-color: var(--bg);
   background-image: linear-gradient(var(--surface-2) 1px,transparent 1px), linear-gradient(90deg,var(--surface-2) 1px,transparent 1px);
 }
 .project-carousel .project:nth-child(even) .project-browser-visual,
 .project-carousel .project:nth-child(even) .project-content { order: initial; }
 .project-carousel .project-title { font-size: clamp(30px, 3.2vw, 46px); order: initial; text-transform: none; margin: 0 0 16px; }
-.project-carousel .project-number { display: none; }
-.project-carousel .project-content { align-self: center; padding: 0; }
+.project-carousel .project-content { position:relative; isolation:isolate; align-self:center; padding:0; }
 .project-content .data-project-heading .eyebrow { margin: 0; }
 .project-content .tags { margin: 8px 0; }
 .project-links .button { border: 1px solid var(--line); font-size: 13px; box-shadow: none; text-transform: none; padding: 10px 16px; gap: 12px; }

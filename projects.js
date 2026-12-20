@@ -161,7 +161,12 @@ const attachPreview = createProjectPreview();
         {transform:'translateX(0)', zIndex:2}
       ], timing);
       animations.push(top);
-      top.onfinish = () => { if (animations.includes(top)) stopMotion(); };
+      top.onfinish = () => {
+        if (!animations.includes(top)) return;
+        // Focus or scrollIntoView can shift the track while a card is transformed.
+        track.scrollLeft = target;
+        stopMotion();
+      };
     }
     previous.onclick = () => goTo(current - 1);
     next.onclick = () => goTo(current + 1);
@@ -235,6 +240,8 @@ const attachPreview = createProjectPreview();
         const name = card.querySelector('.project-title').textContent;
         card.setAttribute('aria-label', (i + 1) + ' of ' + slides.length + ': ' + name);
         buttons.get(card).textContent = pad(i + 1) + ' / ' + name;
+        const ordinal = card.querySelector('.project-number');
+        if (ordinal) ordinal.textContent = pad(i + 1);
         steps.append(document.createElement('span'));
       });
       current = Math.max(0, slides.indexOf(last));
