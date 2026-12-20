@@ -39,6 +39,12 @@
       ['Interface', 'React · TypeScript', 'Walk through simulated workflows for leases, billing, maintenance and parcel tracking.'],
       ['Persistence', 'Local storage', 'Keep sample data in the browser for repeat walkthroughs of the prototype.']
     ]],
+    'SAITOR': ['Web', 'Product management', [
+      ['Admin', 'JavaScript', 'Add a listing, update product details and photos, or remove an item from the catalog.'],
+      ['Service', 'Node.js · Express', 'Handle product requests and restrict create, update and delete operations to signed-in admins.'],
+      ['Storage', 'MySQL', 'Store product records and linked images together, starting with the initial catalog seed data.'],
+      ['Shop', 'Vercel', 'Browse the deployed storefront and open a product to check its photos, condition and rating.']
+    ]],
     'STARBUCKS DB SYSTEM': ['Database', 'Database design process', [
       ['Scope', 'Business rules', 'Identify how ordering, stock replenishment and loyalty rewards interact.'],
       ['Model', 'Chen ER/EER', 'Map entities, attributes and relationship cardinalities in the ER diagram.'],
@@ -137,7 +143,7 @@
     const previous = button('← Previous', () => activate(current-1));
     const next = button('Next →', () => activate(current+1));
     const source = cards.get(name).querySelector('a[href*="github.com/"]').cloneNode(true);
-    source.textContent = 'GitHub ↗';
+    source.textContent = name === 'SAITOR' ? 'GitHub (restricted) ↗' : 'GitHub ↗';
     source.className = '';
     $('.route-controls').append(previous,source,next);
     function activate(index) {
