@@ -90,12 +90,21 @@
       }
     }
   };
-  const names = Object.keys(models);
+  const globe = createGlobe(canvas, ctx, draw);
+  const locate = panel.querySelector('#locate');
+  const names = ['Data Globe', ...Object.keys(models)];
   let model = 0;
   function changeModel(delta) {
     model = (model + delta + names.length) % names.length;
     vertices.length = faces.length = 0;
-    models[names[model]]();
+    const isGlobe = model === 0;
+    locate.hidden = panel.querySelector('.globe-hint').hidden = !isGlobe;
+    panel.classList.toggle('is-globe', isGlobe);
+    canvas.tabIndex = isGlobe ? 0 : -1;
+    canvas.setAttribute('aria-hidden', String(!isGlobe));
+    canvas.setAttribute('aria-label', 'Data globe. Drag or use arrow keys to rotate. Illustrative paths from Bangkok.');
+    if (isGlobe) globe.reset();
+    else models[names[model]]();
     panel.querySelector('.knot-label').textContent = names[model];
     rotation = 0;
     draw();
@@ -103,6 +112,8 @@
   const [previous, next] = panel.querySelectorAll('.model-controls button');
   previous.onclick = () => changeModel(-1);
   next.onclick = () => changeModel(1);
+  locate.onclick = () => { globe.reset(); draw(); };
+  panel.addEventListener('show-globe', () => { selectView(tabs[0]); changeModel(-model); });
 
   let angle = .22;
   let tilt = -.35;
@@ -118,12 +129,14 @@
     return 'rgb(' + [15+185*t, 30+225*t, 10+80*t].join(',') + ')';
   });
 
-  function draw() {
+  function draw(dt = 0) {
     const {width, height} = canvas;
     const scale = Math.min(width, height) / 7.65;
     const cx = cos(tilt), sx = sin(tilt), cy = cos(angle), sy = sin(angle);
     const cr = cos(rotation), sr = sin(rotation);
     ctx.clearRect(0, 0, width, height);
+    if (!width || !height) return;
+    if (!model) return globe.draw(dt);
     for (const v of vertices) {
       const x = v.x * cy + v.z * sy;
       const z = v.z * cy - v.x * sy;
@@ -162,7 +175,7 @@
       rotation += Math.min(50, now - last) * .00023;
       angle += (.22 + pointerX - angle) * .12;
       tilt += (-.35 + pointerY - tilt) * .12;
-      draw();
+      draw(Math.min(50, now-last));
       last = now;
     }
     frame = requestAnimationFrame(animate);
@@ -172,7 +185,7 @@
     motion.hidden = panel.hidden;
     motion.textContent = paused ? '▶' : 'Ⅱ';
     motion.setAttribute('aria-label', paused ? 'Play rotation' : 'Pause rotation');
-    if (visible && !panel.hidden && !paused && !document.hidden) frame = requestAnimationFrame(animate);
+    if (visible && !panel.hidden && !paused && !document.hidden && !document.querySelector('dialog[open]')) frame = requestAnimationFrame(animate);
   }
   function selectView(active) {
     for (const tab of tabs) {
@@ -187,6 +200,8 @@
   motion.onclick = () => { paused = !paused; sync(); };
   preference.onchange = () => { paused = preference.matches; sync(); };
   document.addEventListener('visibilitychange', sync);
+  const layers = new MutationObserver(sync);
+  document.querySelectorAll('dialog').forEach(dialog => layers.observe(dialog, {attributes:true, attributeFilter:['open']}));
   panel.addEventListener('pointermove', event => {
     const rect = panel.getBoundingClientRect();
     pointerX = (event.clientX - rect.left) / rect.width - .5;

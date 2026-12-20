@@ -6,10 +6,14 @@
 <meta name="description" content="Pattanachai Sawetbunchoed, Digital Science and Technology student at Mahidol University. Explore software projects, technical skills, and internship interests.">
 <meta property="og:title" content="Pattanachai Sawetbunchoed | Developer Portfolio"><meta property="og:description" content="ICT student at Mahidol University building practical software with Python, Flask, MySQL and web technologies."><meta property="og:type" content="website"><meta name="theme-color" content="#111512">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=20261106-refactor"><link rel="stylesheet" href="neo.css?v=studio-02"><script src="config.js?v=20261206-interactions" defer></script><script src="projects.js?v=20261106-shared" defer></script>
-<script src="identity.js?v=studio-02" defer></script>
-<script src="studio.js?v=studio-02" defer></script>
+<script src="land.js" defer></script>
+<script src="globe.js" defer></script>
+<script src="identity.js?v=globe" defer></script>
+<script src="studio.js?v=lab" defer></script>
 <link rel="stylesheet" href="workspace.css?v=1">
-<script src="workspace.js?v=1" defer></script>
+<script src="workspace.js?v=2" defer></script>
+<link rel="stylesheet" href="lab.css">
+<script src="lab.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,6 +22,7 @@
 <button class="menu-toggle" aria-expanded="false" aria-controls="nav-links" hidden>Menu <span aria-hidden="true">☰</span></button>
 <div id="nav-links" class="nav-links"><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#experience">Experience</a><a href="#contact">Contact</a><a href="https://github.com/AoojunHappyman" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a class="nav-resume" href="Pattanachai-Sawetbunchoed-Resume.pdf?v=20261206-resume-bullets" target="_blank" rel="noopener noreferrer" aria-label="Open latest resume PDF in a new tab">Resume ↗</a></div>
 <button id="dev-launch" type="button" hidden aria-haspopup="dialog" aria-label="Open Developer Mode"><span aria-hidden="true">&lt;/&gt;</span> Dev<span class="dev-long"> Mode</span></button>
+<button id="commands" aria-label="Command palette" title="Command palette" aria-keyshortcuts="Control+k Meta+k" hidden><svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="m3 5 7 7-7 7m10-1h9"/></svg><kbd>Ctrl K</kbd></button>
 <button class="theme-toggle" aria-label="Switch to light theme" title="Switch theme" hidden>◐</button>
 </nav></header>
 <main id="main">
@@ -29,10 +34,13 @@
   <button type="button" aria-pressed="true" aria-controls="sculpture">3D View</button>
   <button type="button" aria-pressed="false" aria-controls="profile-code">Profile Code</button>
   <button type="button" aria-pressed="false" aria-controls="terminal">Terminal</button>
+  <button type="button" id="sql-launch" aria-haspopup="dialog" hidden>SQL ↗</button>
   <button type="button" class="motion-switch" aria-label="Pause rotation">Ⅱ</button>
 </div>
 <div class="sculpture" id="sculpture" hidden>
   <canvas aria-hidden="true"></canvas>
+  <button type="button" id="locate" hidden title="Recenter on Bangkok">⌖ Bangkok</button>
+  <span class="globe-hint" hidden>Drag to rotate</span>
   <div class="signature" aria-hidden="true"><strong>PS.</strong></div>
   <span class="axis" aria-hidden="true">+</span>
   <div class="model-controls">
@@ -41,6 +49,13 @@
     <button type="button" aria-label="Next 3D model">→</button>
   </div>
   <span class="knot-stripes" aria-hidden="true"></span>
+  <div id="boot" hidden>
+    <strong>PS<span>.</span></strong>
+    <div>PORTFOLIO / BOOT</div>
+    <div class="boot-track"></div>
+    <samp></samp>
+    <button type="button">Skip ↵</button>
+  </div>
 </div>
 <div id="terminal" hidden>
   <div class="terminal-title">PS / Portfolio Shell</div>
@@ -198,6 +213,14 @@
     </div>
   </div>
   <footer class="desk-status"><span>⑂ main</span><span>UTF-8</span><span class="desk-type"></span></footer>
+</dialog>
+<dialog id="lab" aria-labelledby="lab-title">
+  <header><h2 id="lab-title"></h2><button class="lab-close" aria-label="Close">×</button></header>
+  <div id="lab-body"></div>
+</dialog>
+<dialog id="rain" aria-label="Matrix mode">
+  <canvas aria-hidden="true"></canvas>
+  <div><strong>PS<span>.</span></strong><p>THE MATRIX HAS YOU.</p><button>Exit Matrix ×</button></div>
 </dialog>
 </body></html>
 

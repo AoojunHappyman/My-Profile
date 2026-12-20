@@ -86,7 +86,14 @@
       const preview = card.querySelector('.browser-screen img').cloneNode();
       preview.loading = 'eager';
       preview.className = 'desk-preview';
-      editor.append(element('h2', title), links('.project-links a', card), preview);
+      const actions = links('.project-links a', card);
+      const diagram = card.querySelector('.architecture-link');
+      if (diagram) {
+        const openDiagram = button(diagram.textContent, () => diagram.click());
+        openDiagram.setAttribute('aria-haspopup', 'dialog');
+        actions.append(openDiagram);
+      }
+      editor.append(element('h2', title), actions, preview);
       for (const node of card.querySelectorAll('.project-content > p:not(.eyebrow,.demo-note,.project-demo-guide), .tags, .project-highlights, .project-contribution, .project-role-summary, .project-details')) {
         const copy = node.cloneNode(true);
         copy.querySelectorAll('[id]').forEach(child => child.removeAttribute('id'));

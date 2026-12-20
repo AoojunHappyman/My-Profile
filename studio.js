@@ -10,9 +10,16 @@
     skills: () => Array.from(document.querySelectorAll('.skill-group .tags li'), tag => tag.textContent).join(', '),
     contact: () => read('.contact-availability') + '\n' + read('.email-link'),
     resume: () => 'Pattanachai Sawetbunchoed · PDF',
+    sql: () => launch('sql'),
+    matrix: () => launch('matrix'),
+    coffee: () => '    ( (\n     ) )\n   ┌────┐o\n   └────┘\n   SELECT espresso FROM coffee LIMIT 2;',
+    sudo: () => 'Permission denied. Try coffee instead.',
     help: () => 'Commands: ' + Object.keys(commands).join(', '),
     clear: () => log.replaceChildren()
   };
+  function launch(view) {
+    document.dispatchEvent(new CustomEvent('portfolio-tool', {detail:view}));
+  }
   const history = [];
   let cursor = 0;
   function run(value) {
@@ -47,7 +54,7 @@
   terminal.querySelector('form').addEventListener('submit', event => {
     event.preventDefault();
     run(input.value);
-    input.focus({preventScroll:true});
+    if (!document.querySelector('#lab[open], #rain[open]')) input.focus({preventScroll:true});
   });
   input.addEventListener('keydown', event => {
     if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
@@ -56,6 +63,7 @@
     input.value = history[cursor] || '';
   });
   for (const name of Object.keys(commands)) {
+    if (name === 'coffee' || name === 'sudo') continue;
     const button = document.createElement('button');
     button.textContent = name;
     button.onclick = () => run(name);
