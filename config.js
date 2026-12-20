@@ -74,16 +74,17 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
   const title = document.title;
   const index = document.createElement('nav');
   index.id = 'index';
-  index.className = 'page-index wrap';
+  index.className = 'page-index';
   index.setAttribute('aria-label','Portfolio index');
   index.innerHTML = '<p class="eyebrow">PORTFOLIO INDEX</p>';
   pages.slice(1).forEach((page,i) => {
     const link = document.createElement('a');
     link.href = '#' + page.id;
     link.innerHTML = '<small>0'+(i+1)+'</small>'+names[i+1]+'<span aria-hidden="true">↗</span>';
+    link.style.setProperty('--row', i);
     index.append(link);
   });
-  pages[0].after(index);
+  pages[0].querySelector('.hero-grid').append(index);
   const bar = document.createElement('nav');
   bar.className = 'page-bar wrap';
   bar.setAttribute('aria-label','Page navigation');
@@ -115,7 +116,7 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
     current = page;
     document.getElementById('to-top').href = '#' + page.id;
     const anchor = target === index || target?.matches('[data-project-carousel]') ? target : null;
-    if (anchor) anchor.scrollIntoView({behavior:'instant'});
+    if (anchor && (anchor !== index || innerWidth < 760)) anchor.scrollIntoView({behavior:'instant'});
     else window.scrollTo({top:0,behavior:'instant'});
     if (!initial) {
       const focus = anchor || page;
