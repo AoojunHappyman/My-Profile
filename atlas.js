@@ -16,15 +16,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const pause = document.getElementById('atlas-pause');
   const readout = atlas.querySelector('.atlas-coordinates');
   const places = [
-    ['about','Bangkok','BKK',100.50,13.75,'west',50],
-    ['projects','Tokyo','TYO',139.69,35.69,'east',18],
-    ['skills','Singapore','SIN',103.82,1.35,'east',50],
-    ['experience','Sydney','SYD',151.21,-33.87,'east',82],
-    ['certificates','London','LON',-.13,51.51,'west',18],
-    ['contact','New York','NYC',-74.01,40.71,'west',82]
+    ['about','Bangkok','BKK',100.50,13.75],
+    ['projects','Tokyo','TYO',139.69,35.69],
+    ['skills','Singapore','SIN',103.82,1.35],
+    ['experience','Sydney','SYD',151.21,-33.87],
+    ['certificates','London','LON',-.13,51.51],
+    ['contact','New York','NYC',-74.01,40.71]
   ];
   const coords = (lng,lat) => Math.abs(lat).toFixed(2)+'°'+(lat<0?'S':'N')+'  '+Math.abs(lng).toFixed(2)+'°'+(lng<0?'W':'E');
-  const cities = places.map(([id,name,code,lng,lat,side,row],i) => {
+  // Read down the left column first, then down the right, in portfolio order.
+  const rows = [18, 50, 82];
+  map.style.setProperty('--city-rows', rows.length);
+  const cities = places.map(([id,name,code,lng,lat],i) => {
+    const side = i < rows.length ? 'west' : 'east';
+    const row = rows[i % rows.length];
     const link = document.createElement('a');
     const target = list.querySelector('.page-index a[href="#'+id+'"]');
     link.href = target.hash;

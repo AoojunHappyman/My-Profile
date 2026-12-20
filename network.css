@@ -15,7 +15,7 @@
   .location-badge:hover canvas { transform:scale(1.1); }
 }
 @media(max-width:680px) {
-  .page-bar:has(.location-badge) { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; padding:10px 0 0; }
+  .page-bar:not([hidden]):has(.location-badge) { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; padding:10px 0 0; }
   .page-bar .location-badge { grid-column:1/-1; }
   .location-badge canvas { width:46px; height:46px; }
   .page-bar a:last-child { text-align:right; }

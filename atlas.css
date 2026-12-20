@@ -70,7 +70,8 @@
   .atlas-header:has([aria-controls="portfolio-list"][aria-pressed=true]) :is(.atlas-name,.atlas-status) { display:none; }
   .atlas-map { height:auto; }
   .atlas-map canvas { height:clamp(270px,44svh,510px); }
-  .atlas-map nav { position:static; display:grid; grid-template-columns:1fr 1fr; column-gap:20px; }
+  .atlas-map nav { position:static; display:grid; grid-auto-flow:column;
+    grid-template:repeat(var(--city-rows), auto) / repeat(2,minmax(0,1fr)); column-gap:20px; }
   .atlas-map a, .atlas-map .east { position:static; transform:none; width:auto; justify-items:start; text-align:left; border-top:1px solid var(--line); padding:11px 0; }
   .atlas-map a small { font-size:10px; }
   .atlas-map a b { font-size:clamp(18px,4.5vw,26px); margin-top:4px; }
