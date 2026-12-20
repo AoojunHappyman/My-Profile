@@ -5,8 +5,9 @@
 <title>Pattanachai Sawetbunchoed | Software Developer Portfolio</title>
 <meta name="description" content="Pattanachai Sawetbunchoed, Digital Science and Technology student at Mahidol University. Explore software projects, technical skills, and internship interests.">
 <meta property="og:title" content="Pattanachai Sawetbunchoed | Developer Portfolio"><meta property="og:description" content="ICT student at Mahidol University building practical software with Python, Flask, MySQL and web technologies."><meta property="og:type" content="website"><meta name="theme-color" content="#111512">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=20261106-refactor"><link rel="stylesheet" href="neo.css?v=knot-01"><script src="config.js?v=20261206-interactions" defer></script><script src="projects.js?v=20261106-shared" defer></script>
-<script src="identity.js?v=1" defer></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=20261106-refactor"><link rel="stylesheet" href="neo.css?v=studio-02"><script src="config.js?v=20261206-interactions" defer></script><script src="projects.js?v=20261106-shared" defer></script>
+<script src="identity.js?v=studio-02" defer></script>
+<script src="studio.js?v=studio-02" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -24,17 +25,39 @@
 <div class="identity-controls" hidden>
   <button type="button" aria-pressed="true" aria-controls="sculpture">3D View</button>
   <button type="button" aria-pressed="false" aria-controls="profile-code">Profile Code</button>
+  <button type="button" aria-pressed="false" aria-controls="terminal">Terminal</button>
   <button type="button" class="motion-switch" aria-label="Pause rotation">Ⅱ</button>
 </div>
 <div class="sculpture" id="sculpture" hidden>
   <canvas aria-hidden="true"></canvas>
   <div class="signature" aria-hidden="true"><strong>PS.</strong></div>
   <span class="axis" aria-hidden="true">+</span>
-  <span class="knot-label" aria-hidden="true">TREFOIL KNOT</span>
+  <div class="model-controls">
+    <button type="button" aria-label="Previous 3D model">←</button>
+    <span class="knot-label" aria-live="polite">Trefoil Knot</span>
+    <button type="button" aria-label="Next 3D model">→</button>
+  </div>
   <span class="knot-stripes" aria-hidden="true"></span>
 </div>
+<div id="terminal" hidden>
+  <div class="terminal-title">PS / Portfolio Shell</div>
+  <div class="terminal-log" role="log" aria-label="Command results" tabindex="0">
+    <p>Welcome to Pattanachai's portfolio.</p>
+    <p>Type <strong>help</strong> or choose a command below.</p>
+  </div>
+  <form class="terminal-prompt">
+    <label for="command">ps ~ $</label>
+    <input id="command" aria-label="Portfolio command" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="help">
+    <button type="submit">Run ↵</button>
+  </form>
+  <div class="terminal-shortcuts" aria-label="Quick commands"></div>
+</div>
 <aside id="profile-code" class="code-panel" aria-label="Profile at a glance"><div class="panel-bar"><span class="window-dots" aria-hidden="true">● ● ●</span><span>developer.profile</span><span>↗</span></div><div class="code-body"><p class="code-comment">// Learning by building.</p><p><span class="code-key">const</span> developer = {</p><dl><div><dt>name:</dt><dd>"Pattanachai",</dd></div><div><dt>university:</dt><dd>"Mahidol University",</dd></div><div><dt>program:</dt><dd>"Digital Science &amp; Technology",</dd></div><div><dt>focus:</dt><dd>["Data", "Software", "Web"],</dd></div><div><dt>skills:</dt><dd>["Python", "SQL", "Flask", "Pandas"],</dd></div><div><dt>status:</dt><dd>"Open to internship"</dd></div></dl><p>};</p></div><div class="panel-footer"><span class="status-dot"></span> Ready for the next chapter<span aria-hidden="true">_</span></div></aside></div></div>
-<div class="hero-bottom" aria-label="Technical interests"><span>PYTHON <b>/</b> JAVA <b>/</b> JAVASCRIPT <b>/</b> MYSQL</span><a href="#projects">SCROLL TO EXPLORE ↓</a></div>
+<div class="hero-bottom" aria-label="Technical interests">
+  <button class="ticker-toggle" type="button" hidden aria-label="Pause technology strip">Ⅱ</button>
+  <div class="ticker"><div class="ticker-track"><span>Python</span><span>SQL</span><span>GeoPandas</span><span>PostGIS</span><span>FastAPI</span><span>React</span><span>TypeScript</span><span>Java</span><span>JavaScript</span><span>MySQL</span><span>Flask</span><span>Next.js</span></div></div>
+  <a href="#projects">Scroll to explore ↓</a>
+</div>
 </section>
 <section id="projects" class="section wrap"><div class="section-heading"><div><p class="eyebrow"><span class="section-number" aria-hidden="true">01/</span> SELECTED WORK<span class="section-label-th" lang="th">ผลงานที่คัดสรร</span></p><h2>Built to be useful.</h2></div><p>A closer look at my work in software<br class="desktop"> and web development.</p></div>
 <div class="project-showcase" role="region" aria-label="Selected projects">

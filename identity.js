@@ -1,4 +1,4 @@
-// A tube swept along a trefoil curve. Build the mesh once, then rotate its vertices.
+// Build a mesh when the selected model changes. Only its projection changes per frame.
 (() => {
   const panel = document.querySelector('#sculpture');
   const canvas = panel.querySelector('canvas');
@@ -6,38 +6,103 @@
   if (!ctx) return;
 
   const controls = document.querySelector('.identity-controls');
-  const [view, code, motion] = controls.querySelectorAll('button');
-  const profile = document.querySelector('#profile-code');
+  const tabs = controls.querySelectorAll('[aria-controls]');
+  const motion = controls.querySelector('.motion-switch');
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  const rings = 120;
-  const sides = 20;
   const tau = Math.PI * 2;
   const vertices = [];
   const faces = [];
   const {sin, cos, hypot} = Math;
 
-  for (let i = 0; i < rings; i++) {
-    const t = i * tau / rings;
-    const x = sin(t) + 2 * sin(2*t);
-    const y = cos(t) - 2 * cos(2*t);
-    const z = -sin(3*t);
-    const dx = cos(t) + 4 * cos(2*t);
-    const dy = -sin(t) + 4 * sin(2*t);
-    const dz = -3 * cos(3*t);
-    const planar = hypot(dx, dy);
-    const length = hypot(planar, dz);
-    for (let j = 0; j < sides; j++) {
-      const a = j * tau / sides;
+  function surface(rows, columns, point) {
+    const start = vertices.length;
+    for (let row = 0; row <= rows; row++) {
+      for (let col = 0; col <= columns; col++) {
+        vertices.push(point(row / rows, col / columns));
+        if (row === rows || col === columns) continue;
+        const a = start + row * (columns + 1) + col;
+        const d = a + columns + 1;
+        faces.push({a, b: a + 1, c: d + 1, d});
+      }
+    }
+  }
+
+  // Sweep a circular cross section along a curve using its tangent.
+  function tube(curve, radius, rows, sides) {
+    surface(rows, sides, (u, v) => {
+      const [x,y,z] = curve(u);
+      const [x1,y1,z1] = curve(u + .00001);
+      const dx = x1 - x, dy = y1 - y, dz = z1 - z;
+      const planar = hypot(dx, dy);
+      const length = hypot(planar, dz);
+      const a = tau * v;
       const nx = (-dy * cos(a) - dx * dz / length * sin(a)) / planar;
       const ny = (dx * cos(a) - dy * dz / length * sin(a)) / planar;
       const nz = planar / length * sin(a);
-      vertices.push({x: x + .64*nx, y: y + .64*ny, z: z + .64*nz, nx, ny, nz});
-      const row = i * sides;
-      const next = ((i + 1) % rings) * sides;
-      const k = (j + 1) % sides;
-      faces.push({a: row+j, b: row+k, c: next+k, d: next+j});
-    }
+      return {x: x + radius*nx, y: y + radius*ny, z: z + radius*nz, nx, ny, nz};
+    });
   }
+
+  function helix(u, phase) {
+    const t = 1.6 * tau * u + phase;
+    return [1.28 * cos(t), 6*u - 3, 1.28 * sin(t)];
+  }
+
+  const models = {
+    'Trefoil Knot'() {
+      tube(u => {
+        const t = u*tau;
+        return [sin(t) + 2*sin(2*t), cos(t) - 2*cos(2*t), -sin(3*t)];
+      }, .64, 120, 20);
+    },
+    'Sphere'() {
+      surface(32, 48, (u, v) => {
+        const nx = sin(u*Math.PI)*cos(v*tau);
+        const ny = cos(u*Math.PI);
+        const nz = sin(u*Math.PI)*sin(v*tau);
+        return {x: nx*3, y: ny*3, z: nz*3, nx, ny, nz};
+      });
+    },
+    'DNA Helix'() {
+      for (const phase of [0, Math.PI]) tube(u => helix(u, phase), .25, 80, 12);
+      for (let i = 0; i < 17; i++) {
+        const [x,y,z] = helix((i+.5)/17, 0);
+        tube(u => [x*(2*u-1), y, z*(2*u-1)], .09, 4, 8);
+      }
+    },
+    'Torus'() {
+      tube(u => [2.3*cos(tau*u), 2.3*sin(tau*u), 0], 1.05, 72, 28);
+    },
+    'Cube'() {
+      for (let axis = 0; axis < 3; axis++) {
+        for (const sign of [-1, 1]) {
+          surface(14, 14, (u,v) => {
+            const coords = [0,0,0];
+            coords[axis] = sign;
+            coords[(axis+1)%3] = 2*u-1;
+            coords[(axis+2)%3] = 2*v-1;
+            const [x,y,z] = coords.map(value => value*2);
+            const normal = [0,0,0];
+            normal[axis] = sign;
+            return {x,y,z,nx: normal[0],ny: normal[1],nz: normal[2]};
+          });
+        }
+      }
+    }
+  };
+  const names = Object.keys(models);
+  let model = 0;
+  function changeModel(delta) {
+    model = (model + delta + names.length) % names.length;
+    vertices.length = faces.length = 0;
+    models[names[model]]();
+    panel.querySelector('.knot-label').textContent = names[model];
+    rotation = 0;
+    draw();
+  }
+  const [previous, next] = panel.querySelectorAll('.model-controls button');
+  previous.onclick = () => changeModel(-1);
+  next.onclick = () => changeModel(1);
 
   let angle = .22;
   let tilt = -.35;
@@ -78,7 +143,7 @@
       const a = vertices[f.a], b = vertices[f.b], c = vertices[f.c], d = vertices[f.d];
       if (a.front + c.front < -.32) continue;
       const light = Math.max(0, (a.light + c.light) / 2);
-      const shade = Math.min(63, Math.round(5 + 53 * light ** 2 + f.depth));
+      const shade = Math.max(0, Math.min(63, Math.round(5 + 53 * light ** 2 + f.depth)));
       ctx.beginPath();
       ctx.moveTo(a.u,a.v);
       ctx.lineTo(b.u,b.v);
@@ -109,15 +174,16 @@
     motion.setAttribute('aria-label', paused ? 'Play rotation' : 'Pause rotation');
     if (visible && !panel.hidden && !paused && !document.hidden) frame = requestAnimationFrame(animate);
   }
-  function selectView(showCode) {
-    panel.hidden = showCode;
-    profile.hidden = !showCode;
-    view.setAttribute('aria-pressed', String(!showCode));
-    code.setAttribute('aria-pressed', String(showCode));
+  function selectView(active) {
+    for (const tab of tabs) {
+      const target = document.getElementById(tab.getAttribute('aria-controls'));
+      target.hidden = tab !== active;
+      tab.setAttribute('aria-pressed', String(tab === active));
+      if (!target.hidden && target.id === 'terminal') target.querySelector('input').focus({preventScroll:true});
+    }
     sync();
   }
-  view.onclick = () => selectView(false);
-  code.onclick = () => selectView(true);
+  tabs.forEach(tab => tab.onclick = () => selectView(tab));
   motion.onclick = () => { paused = !paused; sync(); };
   preference.onchange = () => { paused = preference.matches; sync(); };
   document.addEventListener('visibilitychange', sync);
@@ -139,5 +205,6 @@
     draw();
   }).observe(canvas);
   controls.hidden = false;
-  selectView(false);
+  changeModel(0);
+  selectView(tabs[0]);
 })();
