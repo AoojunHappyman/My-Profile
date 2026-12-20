@@ -26,12 +26,14 @@
       ['Input', 'Transaction form', 'Record an income or expense with its amount, category and date.'],
       ['Application', 'Python · Flask', 'Handle the submitted transaction and retrieve records for the selected filters.'],
       ['Storage', 'MySQL', 'Store financial records for use in summaries and comparisons.'],
+      ['Serve', 'Flask', 'Return the filtered records for the financial overview.'],
       ['Output', 'Chart.js', 'Compare monthly income and spending or review expenses by category.']
     ]],
     'EXMELLO': ['Web', 'Account check-in flow', [
       ['Client', 'Next.js · React', 'Choose a mood and what is on your mind. Guest history stays in the browser.'],
       ['API', 'FastAPI', 'Support account-based check-ins, recommendations and focus sessions.'],
       ['Storage', 'PostgreSQL', 'Persist account activity so a signed-in user can revisit earlier sessions.'],
+      ['Serve', 'FastAPI', 'Return saved check-ins for the signed-in user.'],
       ['Experience', 'Study tools', 'Use rule-based suggestions to choose a focus timer, guided breathing or a short break.']
     ]],
     'CondoFlow': ['Web', 'Frontend prototype', [
@@ -43,7 +45,8 @@
       ['Admin', 'JavaScript', 'Add a listing, update product details and photos, or remove an item from the catalog.'],
       ['Service', 'Node.js · Express', 'Handle product requests and restrict create, update and delete operations to signed-in admins.'],
       ['Storage', 'MySQL', 'Store product records and linked images together, starting with the initial catalog seed data.'],
-      ['Shop', 'Vercel', 'Browse the deployed storefront and open a product to check its photos, condition and rating.']
+      ['API', 'Express', 'Return product details and images for the public catalog.'],
+      ['Storefront', 'JavaScript', 'Browse the storefront on Vercel and check photos, condition and ratings.']
     ]],
     'STARBUCKS DB SYSTEM': ['Database', 'Database design process', [
       ['Scope', 'Business rules', 'Identify how ordering, stock replenishment and loyalty rewards interact.'],
@@ -120,24 +123,36 @@
       notes.prepend(highlights);
     }
     // The interactive route already presents the five stages of the static fallback.
-    const pipeline = notes.querySelector('.data-pipeline');
-    if (pipeline) {
-      pipeline.remove();
-      const route = body.querySelector('.route');
-      route.classList.add('pipeline-route');
-      route.setAttribute('role', 'group');
-      route.setAttribute('aria-label', 'Data pipeline');
-    }
+    notes.querySelector('.data-pipeline')?.remove();
+    const route = body.querySelector('.route');
+    route.setAttribute('role','group');
+    route.setAttribute('aria-label', label);
+    route.style.setProperty('--hops', steps.length - 1);
+    const toggle = button('Ⅱ Pause', () => {
+      const paused = route.classList.toggle('paused');
+      toggle.textContent = paused ? '▷ Play' : 'Ⅱ Pause';
+      toggle.setAttribute('aria-label', paused ? 'Resume flow animation' : 'Pause flow animation');
+    });
+    toggle.className = 'flow-toggle';
+    toggle.setAttribute('aria-label','Pause flow animation');
     body.append(notes);
-    $('.lab-caption').textContent = 'Architecture / ' + label;
+    const heading = body.querySelector('.lab-caption');
+    heading.classList.add('flow-heading');
+    heading.append('Architecture / ' + label, toggle);
     let current = 0;
     const nodes = steps.map(([kind,tech],i) => {
       const node = button('', () => activate(i));
       const caption = document.createElement('small');
       caption.textContent = '0'+(i+1)+' / '+kind;
       node.append(caption,tech);
-      if (pipeline) node.style.setProperty('--step', i);
-      $('.route').append(node);
+      if (i) {
+        const wire = document.createElement('span');
+        wire.className = 'flow-wire';
+        wire.setAttribute('aria-hidden','true');
+        wire.style.setProperty('--hop', i - 1);
+        route.append(wire);
+      }
+      route.append(node);
       return node;
     });
     const previous = button('← Previous', () => activate(current-1));

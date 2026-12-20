@@ -173,19 +173,33 @@ body:has(#lab[open],#rain[open]) { overflow: hidden; }
 
 /* Architecture */
 #lab select { margin-bottom: 22px; font-weight: bold; }
-.route { display: flex; gap: 22px; }
+.flow-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+#lab .flow-toggle { flex:none; padding:7px 10px; font: 12px Consolas,monospace; color:var(--accent); }
+.route { display:flex; --wire:clamp(26px,3vw,42px); }
 #lab .route button { flex: 1; text-align: left; position: relative; padding: 12px 9px; font: 700 14px/1.5 Inter,sans-serif; min-width: 0; overflow-wrap: anywhere; }
-.route button + button::before { content: '→'; position: absolute; top: 50%; left: -12px; transform: translate(-50%,-50%); color: var(--accent); }
-@media (prefers-reduced-motion: no-preference) {
-  .pipeline-route button + button::before {
-    animation: pipeline-pulse .65s ease-in-out both;
-    animation-delay: calc(var(--step) * .28s);
+/* A shared clock keeps packets in sequence across routes of different lengths. */
+@property --flow-time { syntax: '<number>'; inherits: true; initial-value: 0; }
+.flow-wire {
+  flex: none; position:relative; align-self:center; width:var(--wire); height:2px;
+  background:var(--line); color:var(--accent);
+  --phase: calc(var(--flow-time) - var(--hop));
+}
+.flow-wire::after {
+  content:''; position:absolute; top:50%; right:3px; width:6px; height:6px;
+  border-top:2px solid; border-right:2px solid; transform:translateY(-50%) rotate(45deg);
+}
+@media(prefers-reduced-motion:no-preference) {
+  .route { animation: transmit calc(1s * var(--hops)) linear infinite; }
+  .route.paused, #lab:not([open]) .route { animation-play-state:paused; }
+  .flow-wire::before {
+    content:''; position:absolute; width:8px; height:8px; border-radius:50%; top:50%;
+    left:clamp(5%,calc(var(--phase) * 100%),95%); transform:translate(-50%,-50%);
+    background:currentColor; box-shadow:0 0 8px currentColor;
+    opacity:clamp(0,min(calc(var(--phase) * 6),calc((1 - var(--phase)) * 6)),1);
   }
 }
-@keyframes pipeline-pulse {
-  0%, 100% { opacity: .55; }
-  50% { opacity: 1; text-shadow: 0 0 6px currentColor; }
-}
+@keyframes transmit { to { --flow-time: var(--hops); } }
+@media(prefers-reduced-motion:reduce) { .flow-toggle { display:none; } }
 #lab .route small { display: block; margin-bottom: 6px; font-size: 11px; }
 .stage { border-left: 3px solid var(--accent); margin: 22px 0; padding: 14px 18px; font: 15px/1.65 Inter,sans-serif; color: var(--muted); background: var(--surface); min-height: 128px; }
 .stage strong { display: block; color: var(--text); margin-bottom: 6px; }
@@ -199,10 +213,10 @@ body:has(#lab[open],#rain[open]) { overflow: hidden; }
 #rain button { padding: 12px 22px; color: #030a06; background: #c8ff5a; font-weight: bold; border: none; }
 
 @media(max-width:760px) {
-  .route { flex-direction: column; gap: 12px; }
+  .route { flex-direction: column; --wire:24px; }
   #lab .route button { display: grid; grid-template-columns: 36% 1fr; align-items: center; padding: 9px; font-size: 13px; }
   #lab .route small { margin: 0; }
-  .route button + button::before { top: -7px; left: 50%; transform: translate(-50%,-50%) rotate(90deg); }
+  .flow-wire { transform:rotate(90deg); margin-block:11px; }
   #lab .route-controls button { padding: 8px; }
   .route-controls { gap: 4px; font-size: 12px; }
   .stage { min-height: 0; font-size: 14px; margin-block: 14px; }
