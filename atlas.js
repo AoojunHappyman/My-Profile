@@ -504,6 +504,7 @@ document.addEventListener('DOMContentLoaded', () => {
   home.querySelector('.atlas-header').hidden=false;
   colors();
   setView(true);
+  mountLocationHeader(document.querySelector('.page-bar'),cities,countries,coords,()=>setView(true));
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry])=>{
     visible=entry.isIntersecting;
@@ -516,3 +517,71 @@ document.addEventListener('DOMContentLoaded', () => {
   new MutationObserver(colors).observe(document.body,{attributes:true,attributeFilter:['class']});
   document.addEventListener('visibilitychange',sync);
 });
+
+
+// Independent camera for the route header. No recurring animation while idle.
+function mountLocationHeader(bar,cities,countries,coords,showGlobe) {
+  const badge=document.createElement('a');
+  badge.className='location-badge';
+  badge.href='#home';
+  badge.title='Return to Globe View';
+  badge.innerHTML='<canvas width="144" height="144" aria-hidden="true"></canvas><span><strong></strong><small></small></span>';
+  const ctx=badge.querySelector('canvas').getContext('2d');
+  if(!ctx) return;
+  badge.addEventListener('click',showGlobe);
+  bar.prepend(badge);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const {sin,cos,PI}=Math;
+  const rad=PI/180;
+  let lon=100.5, lat=13.75, frame=0;
+  function paint(progress) {
+    const c=cos(lon*rad),s=sin(lon*rad),cp=cos(lat*rad),sp=sin(lat*rad);
+    ctx.setTransform(1,0,0,1,72,72);
+    ctx.clearRect(-72,-72,144,144);
+    ctx.beginPath();
+    ctx.arc(0,0,65,0,2*PI);
+    ctx.fillStyle='#102119';
+    ctx.fill();
+    ctx.strokeStyle='#88ad57';
+    ctx.lineWidth=2;
+    ctx.stroke();
+    ctx.fillStyle='#c8ff5a';
+    for (const [x,y,z] of globeGeometry.land) {
+      const d=x*s+z*c;
+      if(y*sp+d*cp>0) ctx.fillRect((x*c-z*s)*64-.7,(d*sp-y*cp)*64-.7,1.45,1.45);
+    }
+    ctx.beginPath();
+    ctx.arc(0,0,10+12*(1-progress),0,2*PI);
+    ctx.fillStyle='#101810';
+    ctx.fill();
+    ctx.strokeStyle='#fff';
+    ctx.stroke();
+    ctx.fillStyle='#fff';
+    ctx.beginPath();
+    ctx.arc(0,0,5,0,2*PI);
+    ctx.fill();
+  }
+  function update(){
+    cancelAnimationFrame(frame);
+    const city=cities.find(item=>item.id===bar.dataset.page);
+    if(!city) return;
+    const country=countries[city.code];
+    const title=city.name+(country===city.name?'':', '+country);
+    badge.querySelector('strong').textContent=title;
+    badge.querySelector('small').textContent=coords(city.lng,city.lat);
+    badge.setAttribute('aria-label',title+' · Return to Globe View');
+    const start=performance.now(),from=lon,tilt=lat;
+    const turn=((city.lng-from)%360+540)%360-180;
+    function rotate(now){
+      const progress=reduced.matches?1:Math.min(1,(now-start)/1050);
+      const t=progress*progress*(3-2*progress);
+      lon=from+turn*t;
+      lat=tilt+(city.lat-tilt)*t;
+      paint(t);
+      if(progress<1) frame=requestAnimationFrame(rotate);
+    }
+    rotate(start);
+  }
+  new MutationObserver(update).observe(bar,{attributes:true,attributeFilter:['data-page']});
+  update();
+}

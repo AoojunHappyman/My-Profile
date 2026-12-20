@@ -138,6 +138,7 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
     pages.forEach(item => item.hidden = item !== page);
     index.hidden = n !== 0;
     bar.hidden = n === 0;
+    bar.dataset.page = page.id;
     next.href = '#' + pages[(n+1)%pages.length].id;
     next.textContent = names[(n+1)%pages.length] + ' →';
     document.title = n ? names[n] + ' | Pattanachai Sawetbunchoed' : title;

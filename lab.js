@@ -196,6 +196,8 @@
     group.scrollIntoView({block:'start'});
   }
 
+  window.initSkillNetwork?.(cards,showProject);
+
   // Selected examples, grouped by project so multiple tools can converge on one card.
   const treeData = {
     Python: [
