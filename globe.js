@@ -1,5 +1,5 @@
 // Orthographic projection. The animated arcs are illustrative, not live connections.
-function createGlobe(canvas, ctx, redraw) {
+const globeGeometry = (() => {
   const {sin, cos, PI} = Math;
   const rad = PI / 180;
   const point = (lng, lat) => [sin(lng*rad)*cos(lat*rad), sin(lat*rad), cos(lng*rad)*cos(lat*rad)];
@@ -15,6 +15,13 @@ function createGlobe(canvas, ctx, redraw) {
   for (let x=-180; x<180; x+=15) grid.push(Array.from({length:91}, (_,i)=>point(x,i*2-90)));
   for (let y=-75; y<=75; y+=15) grid.push(Array.from({length:181}, (_,i)=>point(i*2,y)));
 
+  return {land, grid, point};
+})();
+
+function createGlobe(canvas, ctx, redraw) {
+  const {land, grid, point} = globeGeometry;
+  const {sin, cos, PI} = Math;
+  const rad = PI / 180;
   const bangkok = point(100.5,13.75);
   const paths = [[139.7,35.7],[151.2,-33.9],[55.3,25.2],[28.98,41],[103.8,1.35]].map(coords => {
     const end = point(...coords);

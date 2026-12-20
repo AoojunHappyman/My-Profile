@@ -5,15 +5,17 @@
 <title>Pattanachai Sawetbunchoed | Software Developer Portfolio</title>
 <meta name="description" content="Pattanachai Sawetbunchoed, Digital Science and Technology student at Mahidol University. Explore software projects, technical skills, and internship interests.">
 <meta property="og:title" content="Pattanachai Sawetbunchoed | Developer Portfolio"><meta property="og:description" content="ICT student at Mahidol University building practical software with Python, Flask, MySQL and web technologies."><meta property="og:type" content="website"><meta name="theme-color" content="#111512">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=20261106-refactor"><link rel="stylesheet" href="neo.css?v=preview1"><script src="config.js?v=cinema1" defer></script><script src="projects.js?v=preview1" defer></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=20261106-refactor"><link rel="stylesheet" href="neo.css?v=preview1"><script src="config.js?v=atlas1" defer></script><script src="projects.js?v=preview1" defer></script>
 <script src="land.js" defer></script>
-<script src="globe.js" defer></script>
+<script src="globe.js?v=atlas1" defer></script>
+<link rel="stylesheet" href="atlas.css">
+<script src="atlas.js" defer></script>
 <script src="identity.js?v=polish-01" defer></script>
 <script src="studio.js?v=polish-01" defer></script>
 <link rel="stylesheet" href="workspace.css?v=nav-01">
 <script src="workspace.js?v=background1" defer></script>
 <link rel="stylesheet" href="lab.css?v=flow1">
-<script src="lab.js?v=flow1" defer></script>
+<script src="lab.js?v=atlas1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -45,6 +47,27 @@
 </nav></header>
 <main id="main">
 <section id="home" class="hero wrap">
+<div class="atlas-header" hidden>
+  <div class="atlas-name"><strong>Pattanachai Sawetbunchoed<span>.</span></strong><small>Mahidol ICT · Data &amp; Software</small></div>
+  <div class="view-switch" role="group" aria-label="Portfolio view">
+    <button type="button" aria-controls="atlas" aria-pressed="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>Globe View</button>
+    <button type="button" aria-controls="portfolio-list" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M2 5h2m3 0h11M2 10h2m3 0h11M2 15h2m3 0h11"/></svg>List View</button>
+  </div>
+  <div class="atlas-status"><strong>Open to internships</strong><small>June–July 2027 · 2 months</small></div>
+</div>
+<div id="atlas" hidden>
+  <h1 class="atlas-sr">Pattanachai Sawetbunchoed · Data and Software Portfolio</h1>
+  <div class="atlas-map">
+    <canvas tabindex="0" aria-label="Interactive globe. Drag or use arrow keys to rotate. Choose a city to open a section."></canvas>
+    <nav aria-label="City destinations"></nav>
+  </div>
+  <div class="atlas-footer">
+    <span class="atlas-coordinates"></span>
+    <span class="atlas-hint">Drag to rotate <b>/</b> Select a city</span>
+    <div><button type="button" id="atlas-reset" aria-label="Reset globe" title="Reset globe">↺</button><button type="button" id="atlas-pause" aria-label="Pause rotation"></button></div>
+  </div>
+</div>
+<div id="portfolio-list">
 <div class="hero-top"><span class="eyebrow">DATA / SOFTWARE / WEB DEVELOPMENT</span><div class="availability-block"><span class="availability"><i aria-hidden="true"></i> Open to Data &amp; Software Internship</span><span class="availability-dates">Available: June–July 2027 (2 months)</span></div></div>
 <div class="hero-grid"><div><p class="intro">Hi, I'm Pattanachai Sawetbunchoed.</p><h1>ICT student.<br>Aspiring Data<br>&amp; Software<br><em>Developer.</em></h1><p class="hero-description">Building practical solutions with data and software.<br>Studying Digital Science and Technology at Mahidol University, with a focus on Data Analytics, Web Development, and Python.</p><div class="actions"><a class="button primary" href="#projects">Explore my work <span>↗</span></a><a class="button" href="Pattanachai-Sawetbunchoed-Resume.pdf?v=cf8f2ca284" target="_blank" rel="noopener noreferrer">View resume <span>↗</span></a></div></div>
 <div class="hero-identity">
@@ -93,6 +116,7 @@
   <button class="ticker-toggle" type="button" hidden aria-label="Pause technology strip">Ⅱ</button>
   <div class="ticker"><div class="ticker-track"><span>Python</span><span>SQL</span><span>GeoPandas</span><span>PostGIS</span><span>FastAPI</span><span>React</span><span>TypeScript</span><span>Java</span><span>JavaScript</span><span>MySQL</span><span>Flask</span><span>Next.js</span></div></div>
 
+</div>
 </div>
 </section>
 <section id="about" class="section wrap about-grid">

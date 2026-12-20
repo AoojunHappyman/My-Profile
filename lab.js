@@ -431,6 +431,7 @@
 
   function globe() {
     document.querySelector('a[href="#home"]').click();
+    document.querySelector('.view-switch [aria-controls=portfolio-list]')?.click();
     panel.dispatchEvent(new Event('show-globe'));
     panel.scrollIntoView({block:'center'});
     panel.querySelector('canvas').focus({preventScroll:true});
@@ -455,7 +456,8 @@
     },380);
   }
   try {
-    if (!location.hash && !reduced.matches && !sessionStorage.getItem('ps-boot')) {
+    // The full-size globe opens directly. Boot remains available via the command palette.
+    if (!$('#atlas') && !location.hash && !reduced.matches && !sessionStorage.getItem('ps-boot')) {
       const observer = new IntersectionObserver(([entry]) => {
         if (entry.intersectionRatio < .4) return;
         observer.disconnect();
@@ -477,7 +479,12 @@
     const actions = [
       ['Interactive Skill Tree','Skills',()=>skillTree()],
       ['SQL playground', 'Lab', playground],
-      ['Interactive data globe', '3D', go(globe)],
+      ['Interactive data globe', '3D', go(()=>{
+        if ($('.atlas-header')?.hidden !== false) return globe();
+        document.querySelector('a[href="#home"]').click();
+        document.querySelector('[aria-controls="atlas"]').click();
+        document.querySelector('#atlas canvas').focus({preventScroll:true});
+      })],
       ['Project architecture', 'Diagram', () => architecture(desk.open && cards.has(current) ? current : activeCard.querySelector('.project-title').textContent.trim())],
       ['Matrix mode','FX', () => { lab.close(); matrix(); }],
       ['Replay boot sequence','FX',go(()=>{ globe(); boot(); })],

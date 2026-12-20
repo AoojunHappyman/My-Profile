@@ -148,7 +148,7 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
     if (!initial && current !== page) transition(page,n);
     current = page;
     document.getElementById('to-top').href = '#' + page.id;
-    const anchor = target === index || target?.matches('[data-project-carousel], #education') ? target : null;
+    const anchor = (target === index && !index.closest('[hidden]')) || target?.matches('[data-project-carousel], #education') ? target : null;
     if (anchor && (anchor !== index || innerWidth < 760)) anchor.scrollIntoView({behavior:'instant'});
     else window.scrollTo({top:0,behavior:'instant'});
     if (!initial) {
