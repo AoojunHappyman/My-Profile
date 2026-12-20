@@ -7,7 +7,10 @@
   const commands = {
     about: () => read('.about-copy .large-copy'),
     projects: () => Array.from(document.querySelectorAll('.project-title'), title => title.textContent).join(' / '),
-    skills: () => Array.from(document.querySelectorAll('.skill-group .tags li'), tag => tag.textContent).join(', '),
+    skills: () => {
+      const list = selector => Array.from(document.querySelectorAll(selector), tag => tag.textContent).join(', ');
+      return list('.skill-group .tags li') + '\n\nCurrently learning — ' + list('.learning-strip li');
+    },
     contact: () => read('.contact-availability') + '\n' + read('.email-link'),
     resume: () => 'Pattanachai Sawetbunchoed · PDF',
     sql: () => launch('sql'),

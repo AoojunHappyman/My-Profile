@@ -194,6 +194,23 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .skill-group .tags { gap: 12px; }
 .skill-group .tags li { border: 1px solid var(--line); box-shadow: none; padding: 9px 11px; font-size: 12px; }
 .skill-group .tags li:first-child { border-color: var(--accent); font-weight: 700; }
+.learning-strip {
+  display: flex;
+  align-items: center;
+  gap: 16px 30px;
+  margin-top: 14px;
+  padding: clamp(16px, 2vw, 26px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+}
+.learning-strip h3 { margin: 0; color: var(--accent); font: bold 16px/1.5 Consolas, monospace; }
+.learning-strip h3::before { content: '> '; }
+.learning-strip .tags { margin: 0; gap: 10px; }
+.learning-strip .tags li { padding: 8px 11px; font-size: 12px; background: var(--bg); }
+@media (max-width: 1140px) {
+  .learning-strip { flex-direction: column; align-items: flex-start; }
+}
 #skills .tags li:hover { background: var(--highlight); color: var(--on-highlight); box-shadow: 3px 3px 0 var(--border); transform: translateY(-3px) rotate(-1deg); }
 .about-grid { margin-top: 70px; border-top: var(--edge); gap: 8%; align-items: center; }
 .about-copy .large-copy { font-size: clamp(22px, 2.1vw, 32px); line-height: 1.45; color: var(--text); font-weight: 600; }

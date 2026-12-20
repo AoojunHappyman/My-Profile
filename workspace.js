@@ -64,7 +64,7 @@
   });
   file('skills', 'skills.json', 'Portfolio', () => {
     const skills = {};
-    for (const group of document.querySelectorAll('.skill-group')) {
+    for (const group of document.querySelectorAll('.skill-group, .learning-strip')) {
       skills[group.querySelector('h3').textContent] = Array.from(group.querySelectorAll('li'), li => li.textContent);
     }
     const pre = element('pre', '', 'desk-source');
