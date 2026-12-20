@@ -1,5 +1,58 @@
 'use strict';
 
+// A single decorative preview follows the pointer without intercepting clicks.
+function createProjectPreview() {
+  const enabled = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 760px) and (min-height: 540px)');
+  const box = document.createElement('div');
+  box.className = 'cursor-preview';
+  box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure>';
+  document.body.append(box);
+  const image = box.querySelector('img');
+  const caption = box.querySelector('figcaption');
+  let active;
+  function hide() {
+    active = null;
+    box.classList.remove('visible');
+  }
+  function position(event) {
+    if (event.currentTarget !== active) return;
+    const bounds = active.getBoundingClientRect();
+    const width = box.offsetWidth;
+    const height = box.offsetHeight;
+    const x = Math.max(18, Math.min(innerWidth - width - 24, event.clientX - width * .35));
+    const above = bounds.top > height + 40;
+    const y = above ? event.clientY - height - 36 : event.clientY + 36;
+    const edge = above ? bounds.top - height - 16 : bounds.bottom + 16;
+    const top = above ? Math.min(edge,y) : Math.max(edge,y);
+    box.style.transform = 'translate3d(' + x + 'px,' + Math.max(12,Math.min(innerHeight-height-20,top)) + 'px,0)';
+  }
+  window.addEventListener('scroll', hide, {passive:true});
+  window.addEventListener('resize',hide);
+  window.addEventListener('blur',hide);
+  document.addEventListener('keydown',hide);
+  document.addEventListener('click',hide,true);
+  enabled.addEventListener('change',hide);
+  image.onerror = hide;
+  return (trigger,slide,label) => {
+    trigger.addEventListener('pointerenter', event => {
+      if (!enabled.matches || event.pointerType !== 'mouse') return;
+      active = trigger;
+      image.src = slide.querySelector('.browser-screen img').src;
+      caption.textContent = label;
+      position(event);
+      // Start at this name, rather than travelling from the previous preview.
+      box.getBoundingClientRect();
+      box.classList.add('visible');
+    });
+    trigger.addEventListener('pointermove',position);
+    trigger.addEventListener('pointerleave',hide);
+    trigger.addEventListener('pointercancel',hide);
+    trigger.addEventListener('pointerdown',hide);
+  };
+}
+const attachPreview = createProjectPreview();
+
 // Initialize independent carousels from the articles in each category.
 document.querySelectorAll('[data-project-carousel]').forEach(group => {
   const track = group.querySelector('.project-grid');
@@ -26,6 +79,8 @@ document.querySelectorAll('[data-project-carousel]').forEach(group => {
     button.textContent = `${String(index + 1).padStart(2, '0')} / ${title}`;
     button.setAttribute('aria-controls', track.id);
     button.addEventListener('click', () => goTo(index));
+    attachPreview(button, slide, button.textContent);
+    attachPreview(slide.querySelector('.project-title'), slide, button.textContent);
     picker.append(button);
     return button;
   });
