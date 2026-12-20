@@ -379,6 +379,34 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 @media(max-width:800px){ .background-grid { grid-template-columns:1fr; } }
 .page-index a[href="#experience"] { line-height:1.05; }
 
+/* Keep the university identity within its own timeline entry. */
+#education { container-type:inline-size; }
+.mahidol-entry {
+  --seal-size:clamp(56px,14cqi,90px);
+  isolation:isolate;
+}
+.university-seal {
+  position:absolute; right:0; top:50%; transform:translateY(-50%);
+  width:var(--seal-size); height:auto; filter:grayscale(1); opacity:.85;
+  transition:filter .55s ease, opacity .4s ease;
+}
+.mahidol-entry:is(:hover,:active) .university-seal { filter:grayscale(0); opacity:1; }
+.university-type {
+  position:absolute; right:calc(var(--seal-size) + 4cqi); top:50%;
+  transform:translateY(-50%); z-index:-1;
+  font:850 min(10.7cqi,76px)/.93 Inter,sans-serif; letter-spacing:-.035em;
+  text-align:right; text-transform:uppercase; color:var(--accent); opacity:.048;
+  pointer-events:none; user-select:none;
+}
+@container (width >= 475px) {
+  .background-grid .mahidol-entry { padding-right:calc(var(--seal-size) + 20px); }
+}
+@container (width < 475px) {
+  .university-seal { top:16px; transform:none; width:clamp(44px,15cqi,60px); }
+  .mahidol-entry h3 { padding-right:calc(var(--seal-size) + 10px); margin-bottom:16px; }
+  .university-type { right:0; top:62%; font-size:14cqi; }
+}
+
 .timeline-row {
   --rail: clamp(134px, 16vw, 232px);
   --marker: 40px;
