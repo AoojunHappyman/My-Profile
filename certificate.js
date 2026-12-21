@@ -1,0 +1,233 @@
+(() => {
+  const section = document.querySelector('#certificates');
+  const viewer = document.querySelector('#certificate-viewer');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!section) return;
+
+  const entrance = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    entrance.disconnect();
+    if (reducedMotion.matches) return;
+    const delay = document.querySelector('.page-curtain')?.getAnimations().length ? 450 : 0;
+    section.style.setProperty('--start', delay + 'ms');
+    section.classList.add('arriving');
+    setTimeout(() => section.classList.remove('arriving'), delay + 1250);
+  });
+  entrance.observe(section.querySelector('.certificate-card'));
+
+  const copy = section.querySelector('.cert-copy');
+  const id = section.querySelector('#cert-id');
+  const result = section.querySelector('.copy-result');
+  let feedback;
+  copy.hidden = false;
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(id.textContent);
+      result.textContent = 'Certificate ID copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(id);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      result.textContent = 'ID selected. Use Copy to save it.';
+    }
+    clearTimeout(feedback);
+    feedback = setTimeout(() => result.textContent = '', 2200);
+  };
+
+  // Mouse hover and keyboard focus are temporary. Taps pin a single popover.
+  const verify = section.querySelector('.credential-verify');
+  const qr = verify.querySelector('.qr-toggle');
+  const code = verify.querySelector('#credly-code');
+  qr.hidden = false;
+  let active, pinned;
+  function show(item) {
+    active?.classList.remove('show-tip');
+    active = item;
+    pinned = false;
+    code.hidden = item !== verify;
+    qr.setAttribute('aria-expanded', String(!code.hidden));
+    qr.setAttribute('aria-label', code.hidden ? 'Show Credly QR code' : 'Hide Credly QR code');
+    if (!item || item === verify) return;
+    item.classList.add('show-tip');
+    const tip = item.querySelector('[role=tooltip]');
+    const rect = item.getBoundingClientRect();
+    const left = Math.min(rect.left, document.documentElement.clientWidth - tip.offsetWidth - 12);
+    tip.style.setProperty('--tip-left', (left - rect.left) + 'px');
+  }
+  for (const item of [...section.querySelectorAll('.cert-skills li'), verify]) {
+    item.onpointerenter = e => {
+      if (e.pointerType === 'mouse' && !pinned) show(item);
+    };
+    item.onpointerleave = () => {
+      if (active === item && !pinned && !item.querySelector(':focus-visible')) show(null);
+    };
+    item.onfocusin = e => {
+      if (e.target.matches(':focus-visible') && active !== item) show(item);
+    };
+    item.onfocusout = e => {
+      if (active === item && !item.contains(e.relatedTarget)) show(null);
+    };
+    item.querySelector('button').onclick = () => {
+      if (active === item && pinned) return show(null);
+      show(item);
+      pinned = true;
+    };
+  }
+  document.addEventListener('pointerdown', e => {
+    if (active && !active.contains(e.target)) show(null);
+  });
+  document.addEventListener('keydown', e => {
+    if (active && e.key === 'Escape') show(null);
+  });
+  window.addEventListener('resize', () => show(null));
+  window.addEventListener('hashchange', () => {
+    show(null);
+    if (viewer?.open) viewer.close();
+  });
+
+  if (!viewer?.showModal) return;
+  const badge = section.querySelector('.badge-tilt');
+  const link = section.querySelector('.certificate-actions a[href$=".pdf"]');
+  const sheet = viewer.querySelector('.document-sheet');
+  const page = sheet.querySelector('img');
+  const plus = viewer.querySelector('.zoom-in');
+  const minus = viewer.querySelector('.zoom-out');
+  const reset = viewer.querySelector('.zoom-reset');
+  const full = viewer.querySelector('.document-full');
+  function restBadge() {
+    badge.classList.remove('tracking');
+    for (const key of ['--x','--y','--lift','--turn']) badge.style.removeProperty(key);
+  }
+  badge.addEventListener('pointermove',event=>{
+    if (reducedMotion.matches || event.pointerType==='touch') return;
+    const rect=badge.getBoundingClientRect();
+    const x=Math.min(1,Math.max(0,(event.clientX-rect.left)/rect.width));
+    const y=Math.min(1,Math.max(0,(event.clientY-rect.top)/rect.height));
+    badge.classList.add('tracking');
+    badge.style.setProperty('--turn', (x-.5)*30+'deg');
+    badge.style.setProperty('--lift', (.5-y)*26+'deg');
+    badge.style.setProperty('--x', x*100+'%');
+    badge.style.setProperty('--y', y*100+'%');
+  });
+  badge.onpointerleave=badge.onpointercancel=restBadge;
+  reducedMotion.addEventListener('change',restBadge);
+
+  // 100% fits the whole sheet. Preserve the point being read on zoom.
+  let zoom = 1;
+  function setZoom(value, point) {
+    const area = sheet.getBoundingClientRect();
+    const old = page.getBoundingClientRect();
+    const x = point?.clientX ?? area.left + sheet.clientWidth / 2;
+    const y = point?.clientY ?? area.top + sheet.clientHeight / 2;
+    const fx = old.width ? (x - old.left) / old.width : .5;
+    const fy = old.height ? (y - old.top) / old.height : .5;
+    zoom = Math.max(1, Math.min(4, value));
+    const fit = Math.min(sheet.offsetWidth, sheet.offsetHeight * 1860 / 1260);
+    page.style.width = Math.floor(fit * zoom) + 'px';
+    sheet.classList.toggle('enlarged', zoom > 1);
+    sheet.scrollLeft = page.offsetWidth * fx - sheet.clientWidth / 2;
+    sheet.scrollTop = page.offsetHeight * fy - sheet.clientHeight / 2;
+    minus.disabled = zoom === 1;
+    plus.disabled = zoom === 4;
+    reset.textContent = Math.round(zoom * 100) + '%';
+  }
+  plus.onclick = () => setZoom(zoom + .5);
+  minus.onclick = () => setZoom(zoom - .5);
+  reset.onclick = () => setZoom(1);
+  new ResizeObserver(() => { if (viewer.open) setZoom(zoom); }).observe(sheet, { box:'border-box' });
+  let drag, moved;
+  page.onpointerdown = e => {
+    moved = false;
+    if (zoom === 1 || e.pointerType === 'touch' || e.button !== 0) return;
+    drag = { x:e.clientX, y:e.clientY, left:sheet.scrollLeft, top:sheet.scrollTop };
+    page.setPointerCapture(e.pointerId);
+  };
+  page.onpointermove = e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.hypot(dx, dy) > 4) moved = true;
+    sheet.scrollLeft = drag.left - dx;
+    sheet.scrollTop = drag.top - dy;
+  };
+  page.onlostpointercapture = () => drag = null;
+  page.onclick = e => { if (!moved) setZoom(zoom === 1 ? 2 : 1, e); };
+
+  function expanded(value) {
+    viewer.classList.toggle('is-full', value);
+    full.setAttribute('aria-pressed', String(value));
+    full.setAttribute('aria-label', value ? 'Exit fullscreen' : 'Fullscreen');
+    full.title = full.getAttribute('aria-label') + ' (F)';
+  }
+  let enteredFullscreen = false;
+  function exitFull() {
+    expanded(false);
+    if (enteredFullscreen && document.fullscreenElement) document.exitFullscreen();
+    enteredFullscreen = false;
+  }
+  full.onclick = async () => {
+    if (viewer.classList.contains('is-full')) return exitFull();
+    expanded(true);
+    if (!document.fullscreenEnabled || document.fullscreenElement) return;
+    try {
+      await document.documentElement.requestFullscreen();
+      enteredFullscreen = true;
+      if (!viewer.open) exitFull();
+    } catch { /* Keep the in-page fullscreen layout on unsupported devices. */ }
+  };
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && enteredFullscreen) exitFull();
+  });
+  viewer.onkeydown = e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const action = { '+':plus, '=':plus, '-':minus, '0':reset, f:full, F:full }[e.key];
+    if (action) { e.preventDefault(); action.click(); }
+  };
+
+  function viewCertificate() {
+    show(null);
+    restBadge();
+    if (!page.src) page.src = page.dataset.src;
+    viewer.showModal();
+    setZoom(1);
+    if (reducedMotion.matches) return;
+    const rect = badge.getBoundingClientRect();
+    if (rect.width && rect.bottom > 0 && rect.top < innerHeight) {
+      const spin = badge.querySelector('img').cloneNode();
+      spin.className = 'cert-spin';
+      spin.alt = '';
+      Object.assign(spin.style, { left:rect.left+'px', top:rect.top+'px', width:rect.width+'px', height:rect.height+'px' });
+      viewer.append(spin);
+      const dx = (innerWidth - rect.width)/2 - rect.left;
+      const dy = (innerHeight - rect.height)/2 - rect.top;
+      const animation = spin.animate([
+        { transform:'perspective(900px) rotateY(0deg)' },
+        { transform:'translate('+dx+'px,'+dy+'px) perspective(900px) rotateY(275deg) scale(1.55)', opacity:0 }
+      ], { duration:460, easing:'ease-in-out' });
+      animation.onfinish = () => spin.remove();
+    }
+    sheet.animate([{ opacity:0, transform:'scale(.72)' }, { opacity:1, transform:'scale(1)' }],
+      { delay:200, duration:360, easing:'cubic-bezier(.2,.7,.28,1)', fill:'backwards' });
+  }
+  badge.disabled = false;
+  badge.onclick = viewCertificate;
+  link.setAttribute('aria-haspopup','dialog');
+  link.setAttribute('aria-label', badge.getAttribute('aria-label'));
+  link.querySelector('span').textContent = '\u2922';
+  // Preserve direct PDF access for modified clicks and the download link.
+  document.addEventListener('click', e => {
+    const target = e.target.closest('a');
+    if (!target || target.href !== link.href || viewer.contains(target) ||
+        e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    viewCertificate();
+  });
+  viewer.querySelector('.document-close').onclick = () => viewer.close();
+  viewer.onclick = e => { if (e.target === viewer || e.target === sheet) viewer.close(); };
+  viewer.onclose = () => {
+    exitFull();
+    viewer.querySelector('.cert-spin')?.remove();
+    sheet.getAnimations().forEach(animation => animation.cancel());
+  };
+})();

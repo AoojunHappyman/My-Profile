@@ -257,7 +257,18 @@ if (clock) {
     connection.textContent = navigator.onLine ? 'SYSTEM ONLINE' : 'SYSTEM OFFLINE';
     connection.classList.toggle('offline', !navigator.onLine);
   };
+  const london = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const hourHand = document.querySelector('#london-hour');
+  const minuteHand = document.querySelector('#london-minute');
+  let lastMinute;
   const tick = () => {
+    const time = london.format(new Date());
+    if (hourHand && minuteHand && time !== lastMinute) {
+      const [h,m] = time.split(':').map(Number);
+      hourHand.setAttribute('transform','rotate(' + (30*h + .5*m) + ' 202 66.5)');
+      minuteHand.setAttribute('transform','rotate(' + (6*m) + ' 202 66.5)');
+      lastMinute = time;
+    }
     clock.dateTime = formatter.format(new Date());
     clock.textContent = 'BKK ' + clock.dateTime;
     for (const local of localTimes) local.dateTime = local.textContent = clock.dateTime;
@@ -316,64 +327,3 @@ window.addEventListener('scroll', scheduleReadingProgress, { passive: true });
 window.addEventListener('resize', scheduleReadingProgress);
 new ResizeObserver(scheduleReadingProgress).observe(document.body);
 updateReadingProgress();
-
-// Keep the PDF link available without scripting and for modified clicks.
-const certificateViewer = document.querySelector('#certificate-viewer');
-if (certificateViewer?.showModal) {
-  const badge = document.querySelector('.badge-tilt');
-  const link = document.querySelector('.certificate-actions a[href$=".pdf"]');
-  const sheet = certificateViewer.querySelector('.document-sheet');
-  const page = sheet.querySelector('img');
-  const zoom = certificateViewer.querySelector('.document-zoom');
-  function restBadge() {
-    badge.classList.remove('tracking');
-    for (const key of ['--x','--y','--lift','--turn']) badge.style.removeProperty(key);
-  }
-  badge.addEventListener('pointermove',event=>{
-    if (reducedMotion.matches || event.pointerType==='touch') return;
-    const rect=badge.getBoundingClientRect();
-    const x=Math.min(1,Math.max(0,(event.clientX-rect.left)/rect.width));
-    const y=Math.min(1,Math.max(0,(event.clientY-rect.top)/rect.height));
-    badge.classList.add('tracking');
-    badge.style.setProperty('--turn', (x-.5)*30+'deg');
-    badge.style.setProperty('--lift', (.5-y)*26+'deg');
-    badge.style.setProperty('--x', x*100+'%');
-    badge.style.setProperty('--y', y*100+'%');
-  });
-  badge.onpointerleave=badge.onpointercancel=restBadge;
-  reducedMotion.addEventListener('change',restBadge);
-
-  function setZoom(enlarged,x=.5,y=.5) {
-    sheet.classList.toggle('enlarged',enlarged);
-    zoom.setAttribute('aria-pressed',String(enlarged));
-    zoom.textContent=enlarged?'Fit page':'Zoom in';
-    sheet.scrollLeft=enlarged ? sheet.scrollWidth*x-sheet.clientWidth/2 : 0;
-    sheet.scrollTop=enlarged ? sheet.scrollHeight*y-sheet.clientHeight/2 : 0;
-  }
-  function viewCertificate() {
-    restBadge();
-    if(!page.src) page.src=page.dataset.src;
-    certificateViewer.showModal();
-    setZoom(false);
-  }
-  badge.disabled=false;
-  badge.onclick=viewCertificate;
-  link.setAttribute('aria-haspopup','dialog');
-  link.setAttribute('aria-label',badge.getAttribute('aria-label'));
-  link.querySelector('span').textContent='⤢';
-  document.addEventListener('click',event=>{
-    const target=event.target.closest('a');
-    if (!target || target.href!==link.href || certificateViewer.contains(target) ||
-        event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    viewCertificate();
-  });
-  zoom.onclick=()=>setZoom(!sheet.classList.contains('enlarged'));
-  page.onclick=event=>setZoom(!sheet.classList.contains('enlarged'),event.offsetX/page.clientWidth,event.offsetY/page.clientHeight);
-  certificateViewer.querySelector('.document-close').onclick=()=>certificateViewer.close();
-  certificateViewer.onclick=event=>{
-    if(event.target!==certificateViewer) return;
-    const box=certificateViewer.getBoundingClientRect();
-    if(event.clientX<box.left || event.clientX>box.right || event.clientY<box.top || event.clientY>box.bottom) certificateViewer.close();
-  };
-}
