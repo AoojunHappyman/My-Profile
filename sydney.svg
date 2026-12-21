@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 190" fill="none" stroke="#c8ff5a" stroke-linejoin="round" stroke-linecap="round">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #ferry {animation: sailing 36s linear infinite}
+      #reflections {animation: tide 5s ease-in-out alternate infinite}
+      #lights {animation: illuminate 3.3s ease-in-out alternate infinite}
+      @keyframes sailing {from{transform:translateX(-88px)} to{transform:translateX(840px)}}
+      @keyframes tide {to{transform:translateX(12px);opacity:.28}}
+      @keyframes illuminate {from{opacity:.25} to{opacity:1}}
+    }
+  </style>
+  <defs>
+    <pattern id="glass" width="8" height="7" patternUnits="userSpaceOnUse">
+      <path d="M1 2h2m1 3h2" opacity=".7"/>
+    </pattern>
+    <pattern id="stone" width="7" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 0h7m-5 0v5" opacity=".6"/>
+    </pattern>
+    <g id="pylon">
+      <path d="M0 145L4 65h3v-6h22v6h3l4 80ZM3 99h30M3 94h30M4 71h28M7 65h22M9 93V75h18v18M13 76v15m5-15v15m5-15v15"/>
+      <path d="M4 102h27l2 41H2Z" fill="url(#stone)"/>
+    </g>
+    <g id="half-arch">
+      <path stroke-width="2" d="M147 133Q202 17 326 16M147 133Q209 42 326 40"/>
+      <path d="M150 128l22-31-3 8 26-35-4 13 29-32-4 15 29-30-3 18 29-28-2 20 30-27-2 23 29-26V40"/>
+      <path d="M174 101v7m20-28v28m24-43v43m24-54v54m27-62v62m28-66v66m29-68v68"/>
+    </g>
+  </defs>
+  <!-- Skyline behind the harbour -->
+  <path d="M5 145v-29h27V80h17V49h24v46h20V70h18v32h25v43M152 145v-21h28v9h15V97h10V77h21v46h18V88h14v-8h14v41h22v-12h14v22h9V78h17v55h14V90h14v-6h15v24h15v-7h17v30h45v-16h39v30M528 125V85h23V54h23v39h18v22h27V79h13v31h21v27M759 138V92h19V71h18v48h18v23" fill="url(#glass)" opacity=".31"/>
+  <g opacity=".62">
+    <path d="M64 51h7M96 74h10m446-11h19m-17-5h12M314 89h17m44 17h16m392-30h10"/>
+    <path d="M576 91l4-58h4l4 58m-9-58-4-8h14l-4 8m-3-8V8"/>
+  </g>
+  <!-- Sydney Harbour Bridge -->
+  <use href="#half-arch"/><use href="#half-arch" transform="translate(652 0) scale(-1 1)"/>
+  <path d="M2 108h574M0 113h579" stroke-width="2"/>
+  <path d="M0 110h575" stroke-dasharray="3 4" stroke-width="2"/>
+  <use href="#pylon" x="110"/><use href="#pylon" x="506"/>
+  <path d="M312 17V3l10 3-10 3m27 8V3l10 3-10 3M30 113v31m53-31v31m462-31v31"/>
+  <path id="lights" d="M147 105h358" stroke-width="3" stroke-dasharray="1 19"/>
+  <!-- Opera House shells and stepped podium -->
+  <g stroke-width="1.6">
+    <path d="M566 135q-18-29-50-44 39-6 74 20M602 131q-17-53-54-77 38 0 80 34M642 130q-2-65-39-103 54 7 90 60m-36 43q22-68 83-76-27 30-31 76"/>
+    <path d="M603 130q-4-37-30-69m40 69q-4-34-21-60m29 60q-1-25-16-47m-32 48q-16-26-41-38m55 38q-12-21-32-34M651 126q0-49-33-93m42 82q3-35-24-73m32 60q3-23-13-49m22 39q1-13-6-25M668 128q17-48 60-68m-50 70q16-40 44-60m-33 60q12-30 25-42" opacity=".8"/>
+    <path d="M696 130q31-38 88-38-29 12-42 38M706 130q21-23 60-34m-46 34q19-20 37-26M544 135h227l-12 7H543l-17 5h262m-200-17h163m-181 9h191"/>
+  </g>
+  <path d="M1 146h514m-504 4h786" opacity=".78"/>
+  <g id="reflections" opacity=".64">
+    <path d="M10 155h92m12 1h38m61 0h87m9 0h134m41 0h69m13-1h84m14 0h115M92 161h42m6 0h24m108 0h53m82 2h71m22-2h33m20 3h60m17-3h105M110 168h34m37 4h39m92-2h18m39 1h64m62-4h32m37 6h105m19-5h27M89 176h42m110 0h56m208-1h38m76 6h50m79-4h25"/>
+  </g>
+  <g id="ferry">
+    <path d="M0 162h73l-9 7H12Z" fill="#243019" stroke-width="1.6"/>
+    <path d="M10 162v-7h46l6 7m-47-7v-6h27l5 6m-19-6v-7m-5 0h10M18 152h19m-24 7h40" stroke-width="2" stroke-dasharray="4 2"/>
+    <path d="M-46 168H7m-35 4h43m-11 4h34" opacity=".6"/>
+  </g>
+</svg>

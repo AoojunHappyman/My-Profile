@@ -5,7 +5,7 @@
 <title>Pattanachai Sawetbunchoed | Software Developer Portfolio</title>
 <meta name="description" content="Pattanachai Sawetbunchoed, Digital Science and Technology student at Mahidol University. Explore software projects, technical skills, and internship interests.">
 <meta property="og:title" content="Pattanachai Sawetbunchoed | Developer Portfolio"><meta property="og:description" content="ICT student at Mahidol University building practical software with Python, Flask, MySQL and web technologies."><meta property="og:type" content="website"><meta name="theme-color" content="#111512">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=20261106-refactor"><link rel="stylesheet" href="neo.css?v=bkk-id1"><script src="config.js?v=bkk-id1" defer></script><script src="universe.js?v=sg1" defer></script><script src="projects.js?v=tokyo1" defer></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=20261106-refactor"><link rel="stylesheet" href="neo.css?v=syd1"><script src="config.js?v=bkk-id1" defer></script><script src="universe.js?v=sg1" defer></script><script src="projects.js?v=tokyo1" defer></script>
 <link rel="stylesheet" href="project-art.css?v=studio2">
 <script src="project-art.js?v=studio2" defer></script>
 <script src="land.js" defer></script>
@@ -24,6 +24,7 @@
 <script src="lab.js?v=sg1" defer></script>
 <link rel="stylesheet" href="universe.css?v=tokyo1">
 <script src="about.js?v=bkk-id1" defer></script>
+<script src="journey.js?v=syd1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -372,7 +373,8 @@
 <div id="activities"><h3>Experience &amp; Activities</h3>
 <div class="journey"><div class="timeline-row"><span class="date">2026</span><div><h3>Deputy Head of Guest Relations</h3><p>MUICT Open House · Mahidol University</p></div><span class="row-label">UNIVERSITY ACTIVITY</span></div><div class="timeline-row"><span class="date">2026</span><div><h3>Activity Staff</h3><p>Welcome Freshy · Mahidol University</p></div><span class="row-label">UNIVERSITY ACTIVITY</span></div><div class="timeline-row"><span class="date">2026</span><div><h3>Operations &amp; Supply Support Staff</h3><p>Raknong G8 · Mahidol University</p></div><span class="row-label">UNIVERSITY ACTIVITY</span></div></div>
 </div>
-<div id="education"><h3>Education</h3>
+<div id="education">
+<h3><svg class="degree-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11v5q6 5 12 0v-5m4-2v7"/></svg>Education</h3>
 <div class="journey">
   <div class="timeline-row mahidol-entry">
     <span class="date">2025 — Present</span>
@@ -380,14 +382,39 @@
       <h3>Mahidol University</h3>
       <p>Bachelor of Science in Digital Science and Technology</p>
       <p class="muted">Faculty of Information and Communication Technology</p>
-      <p class="education-gpa">GPA 3.08</p>
+      <div class="degree-meta"><p class="education-gpa">GPA 3.08</p><span>Currently studying</span></div>
     </div>
     <span class="university-type" aria-hidden="true">Mahidol<br>University</span>
     <!-- Seal from https://www.ict.mahidol.ac.th/wp-content/uploads/2026/03/cropped-Mahidol_U-192x192.png -->
-    <img class="university-seal" src="mahidol-university.png" width="192" height="192" loading="lazy" alt="">
+    <span class="seal-orbit" aria-hidden="true">
+      <img class="university-seal" src="mahidol-university.png" width="192" height="192" loading="lazy" alt="">
+    </span>
     <span class="row-label">BACHELOR'S DEGREE</span>
   </div>
-  <div class="timeline-row"><span class="date">2022 — 2024</span><div><h3>Uttaradit School</h3><p>High School</p></div><span class="row-label">SECONDARY EDUCATION</span></div></div>
+  <div class="timeline-row school-entry"><span class="date">2022 — 2024</span><div><h3>Uttaradit School</h3><p>High School</p></div><span class="row-label">SECONDARY EDUCATION</span></div></div>
+<div class="journey-map" role="group" aria-label="Education journey in Thailand">
+  <div class="journey-land" aria-hidden="true">
+    <img src="thailand.svg" width="160" height="190" alt="" loading="lazy">
+    <svg viewBox="0 0 160 190" fill="none">
+      <path class="stop-line from-school" d="M0 39.4H63.7"/>
+      <path class="stop-line to-campus" d="M66.3 85.3H111L138 118H160"/>
+      <path class="journey-arc" d="M63.7 39.4Q96 59 66.3 85.3"/>
+      <path class="journey-signal" pathLength="100" d="M63.7 39.4Q96 59 66.3 85.3"/>
+      <g class="journey-pin from-school" transform="translate(63.7 39.4)">
+        <circle r="8"/><circle r="3.6"/>
+      </g>
+      <g class="journey-pin to-campus" transform="translate(66.3 85.3)">
+        <circle r="8"/><circle r="3.6"/>
+      </g>
+    </svg>
+  </div>
+  <button type="button" class="stop-label from-school" aria-pressed="false" data-stop="school">
+    <strong>Uttaradit</strong><span>2022 — 2024</span>
+  </button>
+  <button type="button" class="stop-label to-campus" aria-pressed="false" data-stop="campus">
+    <strong>Salaya</strong><span>Nakhon Pathom</span><span>2025 — Present</span>
+  </button>
+</div>
 </div>
 </div>
 </section>
