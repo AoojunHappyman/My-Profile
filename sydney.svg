@@ -1,12 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 190" fill="none" stroke="#c8ff5a" stroke-linejoin="round" stroke-linecap="round">
   <style>
+    #ferry { transform:translateX(415px) }
+    #shooting-star { opacity:0 }
     @media (prefers-reduced-motion: no-preference) {
-      #ferry {animation: sailing 36s linear infinite}
-      #reflections {animation: tide 5s ease-in-out alternate infinite}
-      #lights {animation: illuminate 3.3s ease-in-out alternate infinite}
-      @keyframes sailing {from{transform:translateX(-88px)} to{transform:translateX(840px)}}
-      @keyframes tide {to{transform:translateX(12px);opacity:.28}}
-      @keyframes illuminate {from{opacity:.25} to{opacity:1}}
+      #ferry { animation:sailing 34s linear -17s infinite }
+      #wake { animation:wake 1.9s linear infinite }
+      #reflections { animation:tide 5s ease-in-out alternate infinite }
+      #shimmer { animation:shimmer 3.2s ease-in-out alternate infinite }
+      #light-run { animation:illuminate 6s linear infinite }
+      #shooting-star { animation:shoot 15s ease-out -3s infinite }
+      @keyframes sailing { from{transform:translateX(-88px)} to{transform:translateX(870px)} }
+      @keyframes wake { to{stroke-dashoffset:24} }
+      @keyframes tide { to{transform:translateX(10px);opacity:.28} }
+      @keyframes shimmer { to{transform:translateX(-6px);opacity:.23} }
+      @keyframes illuminate { to{stroke-dashoffset:-720} }
+      @keyframes shoot {
+        0%,54% {opacity:0;transform:translate(423px,-6px)}
+        56% {opacity:.95}
+        61%,100% {opacity:0;transform:translate(524px,51px)}
+      }
     }
   </style>
   <defs>
@@ -25,7 +37,23 @@
       <path d="M150 128l22-31-3 8 26-35-4 13 29-32-4 15 29-30-3 18 29-28-2 20 30-27-2 23 29-26V40"/>
       <path d="M174 101v7m20-28v28m24-43v43m24-54v54m27-62v62m28-66v66m29-68v68"/>
     </g>
+    <linearGradient id="comet">
+      <stop stop-color="#c8ff5a" stop-opacity="0"/>
+      <stop offset="1" stop-color="#efffc8"/>
+    </linearGradient>
+    <path id="lamps" d="M150 104h353" stroke-dasharray="0.2 13.8" stroke-width="4"/>
+    <mask id="bulbs" maskUnits="userSpaceOnUse" x="145" width="365" y="97" height="15">
+      <use href="#lamps" stroke="white"/>
+    </mask>
   </defs>
+  <g opacity=".65" stroke-width="2">
+    <path d="M13 42h.1M92 24h.1M124 38h.1M186 15h.1M231 9h.1M438 22h.1M483 10h.1M536 25h.1M678 20h.1M742 14h.1M777 38h.1M809 27h.1"/>
+    <path d="M158 36h6m-3-3v6m574-7h7m-3.5-3.5v7" stroke-width="1"/>
+  </g>
+  <g id="shooting-star">
+    <path d="M-59-31L0 0" stroke="url(#comet)" stroke-width="1.8"/>
+    <circle r="1.7" fill="#f6ffe7"/>
+  </g>
   <!-- Skyline behind the harbour -->
   <path d="M5 145v-29h27V80h17V49h24v46h20V70h18v32h25v43M152 145v-21h28v9h15V97h10V77h21v46h18V88h14v-8h14v41h22v-12h14v22h9V78h17v55h14V90h14v-6h15v24h15v-7h17v30h45v-16h39v30M528 125V85h23V54h23v39h18v22h27V79h13v31h21v27M759 138V92h19V71h18v48h18v23" fill="url(#glass)" opacity=".31"/>
   <g opacity=".62">
@@ -38,7 +66,8 @@
   <path d="M0 110h575" stroke-dasharray="3 4" stroke-width="2"/>
   <use href="#pylon" x="110"/><use href="#pylon" x="506"/>
   <path d="M312 17V3l10 3-10 3m27 8V3l10 3-10 3M30 113v31m53-31v31m462-31v31"/>
-  <path id="lights" d="M147 105h358" stroke-width="3" stroke-dasharray="1 19"/>
+  <use href="#lamps" opacity=".48"/>
+  <path id="light-run" d="M147 104h360" stroke="#f7ffdc" stroke-width="8" stroke-dasharray="72 108" mask="url(#bulbs)"/>
   <!-- Opera House shells and stepped podium -->
   <g stroke-width="1.6">
     <path d="M566 135q-18-29-50-44 39-6 74 20M602 131q-17-53-54-77 38 0 80 34M642 130q-2-65-39-103 54 7 90 60m-36 43q22-68 83-76-27 30-31 76"/>
@@ -49,9 +78,13 @@
   <g id="reflections" opacity=".64">
     <path d="M10 155h92m12 1h38m61 0h87m9 0h134m41 0h69m13-1h84m14 0h115M92 161h42m6 0h24m108 0h53m82 2h71m22-2h33m20 3h60m17-3h105M110 168h34m37 4h39m92-2h18m39 1h64m62-4h32m37 6h105m19-5h27M89 176h42m110 0h56m208-1h38m76 6h50m79-4h25"/>
   </g>
+  <g id="shimmer" opacity=".65" stroke-width="1.5">
+    <path d="M111 153h34m-30 4h21m-15 5h16m-14 5h7m380-14h38m-30 5h14m-11 5h21m-15 6h5M578 153h90m-51 5h42m-31 4h42m-18 6h-28m8 6h12m-15 6h7M681 158h62m-54 5h26m-19 6h7"/>
+  </g>
   <g id="ferry">
     <path d="M0 162h73l-9 7H12Z" fill="#243019" stroke-width="1.6"/>
     <path d="M10 162v-7h46l6 7m-47-7v-6h27l5 6m-19-6v-7m-5 0h10M18 152h19m-24 7h40" stroke-width="2" stroke-dasharray="4 2"/>
-    <path d="M-46 168H7m-35 4h43m-11 4h34" opacity=".6"/>
+    <path id="wake" d="M-56 168H9m-43 4h55m-17 4h34" stroke-dasharray="15 3 4 2" opacity=".76"/>
+    <path d="M12 171h53m-44 4h34" opacity=".35"/>
   </g>
 </svg>
