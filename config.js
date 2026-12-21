@@ -53,7 +53,7 @@ if (contactForm) {
     const [name, email, subject, message] = fields.map(field => field.value.trim());
     const body = `${message}\n\nFrom: ${name}\nEmail: ${email}`;
     window.location.href = `mailto:pattanachaisawet@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    document.querySelector('#form-status').textContent = 'Email draft requested. Please send it from your email app. If no app opens, use the email address above; your message remains here.';
+    document.querySelector('#form-status').textContent = 'Email draft requested. Please send it from your email app. If no app opens, use the email address above. Your message remains here.';
   });
   contactForm.addEventListener('input', event => event.target.setCustomValidity(''));
 }
@@ -255,7 +255,7 @@ if (learningConsole && topics) {
   learningConsole.hidden = false;
 }
 
-const idTime = document.querySelector('#id-time');
+const localTimes = document.querySelectorAll('#id-time, #signal-clock');
 const clock = document.querySelector('#bangkok-time');
 if (clock) {
   const formatter = new Intl.DateTimeFormat('en-GB', {
@@ -269,7 +269,7 @@ if (clock) {
   const tick = () => {
     clock.dateTime = formatter.format(new Date());
     clock.textContent = 'BKK ' + clock.dateTime;
-    if (idTime) idTime.dateTime = idTime.textContent = clock.dateTime;
+    for (const local of localTimes) local.dateTime = local.textContent = clock.dateTime;
   };
   let timer;
   function syncClock() {
