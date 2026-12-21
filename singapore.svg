@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 170" stroke="#c8ff5a" fill="none" stroke-linejoin="round">
+  <style>
+    @media(prefers-reduced-motion:no-preference) {
+      #flyer {transform-origin:674px 81px; animation:spin 75s linear infinite}
+      #ripples {animation:tide 6s ease-in-out infinite alternate}
+      @keyframes spin {to{transform:rotate(360deg)}}
+      @keyframes tide {to{transform:translateX(9px); opacity:.36}}
+    }
+  </style>
+  <defs>
+    <pattern id="bay" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M2 2h3m0 4h1" opacity=".72"/>
+    </pattern>
+    <pattern id="floors" width="6" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 0h6M1 0v5" opacity=".85"/>
+    </pattern>
+    <g id="tree">
+      <path d="M-8 0Q-2-33-9-57L-36-78Q-35-88 0-88T36-78L9-57Q2-33 8 0Z"/>
+      <path d="M-36-78Q0-64 36-78M0 0L-8-63-24-82M0 0L8-63 24-82M-6-21L6-56-11-84M6-21L-6-56 11-84M0-58V-88M-9-57Q0-52 9-57"/>
+    </g>
+    <g id="hotel">
+      <path d="M0 137Q20 88 8 32L47 32Q59 91 40 137Z" fill="url(#floors)"/>
+      <path d="M40 137Q59 88 47 32L55 30Q74 95 56 137ZM10 42Q26 90 27 137M22 33Q37 86 36 137M50 36Q65 84 47 137"/>
+    </g>
+    <g id="spokes">
+      <path d="M0-44V44M-44 0H44M-31-31L31 31M-31 31L31-31"/>
+      <circle cx="0" cy="-44" r="2.7"/><circle cx="0" cy="44" r="2.7"/>
+      <circle cx="-44" cy="0" r="2.7"/><circle cx="44" cy="0" r="2.7"/>
+      <circle cx="31" cy="31" r="2.7"/><circle cx="-31" cy="31" r="2.7"/>
+      <circle cx="31" cy="-31" r="2.7"/><circle cx="-31" cy="-31" r="2.7"/>
+    </g>
+  </defs>
+  <g opacity=".5" fill="url(#bay)">
+    <path d="M2 138V98h25V68h26v50h14V79h25V50h17V24h17V14h11v10h10v78h12V70h27v19h14V59h23v38h20v23h37V71h18V53h10v18h17v66ZM521 138V97h18V63h20v34h13V80h32v39h30v19ZM710 138V98h14V54h17v8h9v54h14V83h24v55Z"/>
+  </g>
+  <g stroke-width="1.3">
+    <use href="#tree" transform="translate(220 137) scale(.72)"/>
+    <use href="#tree" transform="translate(267 137) scale(1.15)"/>
+    <use href="#tree" transform="translate(312 137) scale(.6)"/>
+    <use href="#hotel" x="340"/><use href="#hotel" x="407"/><use href="#hotel" x="474"/>
+    <path d="M319 20Q390 14 557 20L552 28Q523 34 350 32Q329 32 319 20ZM324 24Q455 19 555 24M353 18V13h19v4m105 0V10h22v8m-14-8V5"/>
+    <path d="M542 137q-20-12-26-35l25 10-4-19 23 17 13-26 4 25 28-17-10 23 21-6q-13 24-40 28ZM541 112l13 25m6-27 2 27m15-28-7 28m25-22-17 22"/>
+    <path d="M651 137l23-56 22 56m-38 0 16-56 15 56"/>
+    <g id="flyer">
+      <circle cx="674" cy="81" r="44"/><circle cx="674" cy="81" r="40"/><circle cx="674" cy="81" r="5"/>
+      <g transform="translate(674 81)" stroke-width=".9">
+        <use href="#spokes"/><use href="#spokes" transform="rotate(15)"/><use href="#spokes" transform="rotate(30)"/>
+      </g>
+    </g>
+    <path d="M6 137h783m-701 4h702"/>
+  </g>
+  <g id="ripples" opacity=".68">
+    <path d="M86 145h104m21 1h51m9 0h42m11 0h85m16 0h74m7 0h38m9-1h39m27 0h123m-60 5h46m-127 2h61m-248-1h74m-125 0h49m63 4h67m-286-5h58m9 8h54m43 1h48m-82 5h26m241-7h42m42-4h56m-207 9h29"/>
+  </g>
+</svg>

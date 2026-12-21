@@ -196,8 +196,6 @@
     group.scrollIntoView({block:'start'});
   }
 
-  window.initSkillNetwork?.(cards,showProject);
-
   // Selected examples, grouped by project so multiple tools can converge on one card.
   const treeData = {
     Python: [
@@ -321,6 +319,8 @@
     launch.setAttribute('aria-haspopup','dialog');
     tag.replaceChildren(launch);
   }
+
+  window.initSkillNetwork?.(cards,projects);
 
   function playground() {
     open('sql','SQL playground');

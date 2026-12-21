@@ -271,18 +271,17 @@ function initProjectUniverse(tools, viewer, currentClassic) {
   stage.addEventListener('pointerleave', () => {
     for (const name of ['--tilt-x','--tilt-y','--glint']) stage.style.removeProperty(name);
   });
-  // About links open a specific project, including when Classic or a filter was active.
-  for (const link of document.querySelectorAll('#about [data-project]')) {
-    link.addEventListener('click', event => {
-      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const card = cards.find(item => item.dataset.art === link.dataset.project);
-      if (!card) return;
-      if (card.hidden) tools.querySelector('.project-filters button').click();
-      if (root.hidden) openSpace();
-      setXray(false);
-      select(card);
-    });
-  }
+  // About and Skills both link to projects, even after changing filters or layouts.
+  document.querySelector('main').addEventListener('click', event => {
+    const link = event.target.closest('a[href="#projects"][data-project]');
+    if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const card = cards.find(item => item.dataset.art === link.dataset.project);
+    if (!card) return;
+    if (card.hidden) tools.querySelector('.project-filters button').click();
+    if (root.hidden) openSpace();
+    setXray(false);
+    select(card);
+  });
   views.hidden = false;
   openSpace();
   // Direct links to an original project group should still land on that group.
