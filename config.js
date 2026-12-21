@@ -246,15 +246,6 @@ document.querySelectorAll('.project').forEach(card => {
   });
 });
 
-const learningConsole = document.querySelector('.learning-console');
-const topics = document.querySelector('.learning-strip ul');
-if (learningConsole && topics) {
-  const list = topics.cloneNode(true);
-  list.removeAttribute('class');
-  learningConsole.append(list);
-  learningConsole.hidden = false;
-}
-
 const localTimes = document.querySelectorAll('#id-time, #signal-clock');
 const clock = document.querySelector('#bangkok-time');
 if (clock) {

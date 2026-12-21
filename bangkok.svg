@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" fill="none" stroke="#c8ff5a" stroke-linejoin="round">
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      .train { animation: transit 16s linear infinite; }
+      .windows { animation: glimmer 3.8s ease-in-out infinite alternate; }
+      .water { animation: drift 6s ease-in-out infinite alternate; }
+    }
+    @keyframes transit { from { transform:translateX(-90px) } to { transform:translateX(725px) } }
+    @keyframes glimmer { to { opacity:.18 } }
+    @keyframes drift { to { transform:translateX(10px) } }
+  </style>
+  <defs>
+    <pattern id="windows" width="7" height="7" patternUnits="userSpaceOnUse">
+      <path d="M1 2h2m2 3h1" opacity=".68"/>
+    </pattern>
+    <pattern id="floors" width="8" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 1h8M3 1v5" opacity=".64"/>
+    </pattern>
+    <pattern id="blocks" width="166" height="136" patternUnits="userSpaceOnUse" y="34">
+      <path d="M0 136V98h12V62h18v45h10V75h7v-6h18v32h9V43h12v-9h3v9h9v56h11V83h14V56h15v-4h7v44h10v9h11v31Z" fill="url(#windows)"/>
+    </pattern>
+  </defs>
+  <!-- Riverside skyline -->
+  <path d="M0 40H720V168H0Z" fill="url(#blocks)" opacity=".32" stroke="none"/>
+  <path d="M0 163v-38h41v-16h30V66h25V51h9v16h8v32h18v-9h26v28h9v-12h21v44h62v-22h26v16h63v-29h18V99h18v54h20v-35h20V87h26v35h19v-13h23v34h19V91h29v52h30v-18h20v39Z" fill="url(#windows)" opacity=".62"/>
+  <!-- Rama VIII Bridge -->
+  <g stroke-width="1.4">
+    <path d="M120 151H453v4H120zM286 151l13-109h3l14 109h-6l-9-66-9 66zm13-109V27h3v15m-2-15V17"/>
+    <path d="M289 155v13h24v-13M171 155v12m186-12v12M194 155v12m199-12v12"/>
+  </g>
+  <path d="M299 43L125 151m174-103L147 151m152-98L168 151m131-93L189 151m109-88L210 151m88-82L231 151m67-76L251 151m46-71-28 71
+    M302 43L424 151M303 49L407 151M304 56L391 151M304 62L375 151M305 70L359 151M306 77L343 151M306 85L330 151" opacity=".84"/>
+  <!-- Mahanakhon pixel terraces -->
+  <g stroke-width="1.4">
+    <path d="M554 167V35h6V19h16V9h12v5h18v16h-8v8h-7v8h-7v10h-7v8h10v7h9v9h10v87Z" fill="url(#floors)"/>
+    <path d="M588 9v22h-6v8h-7v9h-8v8h-13m52-26v50m0-7h-7V63h-8v-8h7v-8h8M554 82h11v8h9v8h9v8h10v8h13M566 64v9h8v7h9v8h10v8h13m-25 12v59"/>
+    <path d="M617 167V78h9V66h24v12h6v89zM667 167v-54h16V85h20v82" fill="url(#windows)"/>
+  </g>
+  <path d="M0 131H720m-720 5H720M82 136v31m78-31v31m78-31v31m78-31v31m78-31v31M470 136v31m78-31v31m78-31v31m74-31v31" stroke-width="2"/>
+  <g class="windows" stroke-width="3" stroke-dasharray="4 5">
+    <path d="M474 117h13m20-10h17m-17 8h17m37-74h12m20 85h8m-35 20h18m41-51h26m-26 7h26m-28 50h26m33-48h12M349 128h23M89 91h17"/>
+    <circle cx="300" cy="17" r="1"/>
+  </g>
+  <g transform="translate(0 125)">
+    <g class="train"><path d="M0 5L7 0h64l8 5Z" stroke-width="2"/><path d="M8 3h62" stroke-width="3" stroke-dasharray="4 2"/></g>
+  </g>
+  <path d="M0 168H720M90 171H694" opacity=".85"/>
+  <g class="water" opacity=".65">
+    <path d="M50 175h98m10 0h31m50 1h95m29 2h56m37-3h93m7 0h79m12 1h53m-373 6h34m-112-1h56m211 0h38m10 0h66m1 4h33m-141 1h19m-89 2h20m-189 1h39m-170-7h62m-36 6h10m107 6h28m242-2h40"/>
+  </g>
+</svg>
