@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 160" fill="none" stroke="#c8ff5a" stroke-width="1">
+  <defs>
+    <pattern id="grid" width="7" height="6" patternUnits="userSpaceOnUse">
+      <path d="M1 1h2m3 3h1" opacity=".55"/>
+    </pattern>
+    <pattern id="towers" width="256" height="130" patternUnits="userSpaceOnUse" y="24">
+      <path d="M0 130V84h24V51h18v10h12v34h12V72h19v14h9V21h8v-6h12v6h8v69h12V46h32v47h12V69h18V40h12v-8h9v8h7v34h20v30h12v26Z" fill="url(#grid)"/>
+      <path d="M29 54v66m80-105V4m-8 17v69m15-69v69m26-41v70m72-79v60M37 51V41m168-1v-8"/>
+    </pattern>
+  </defs>
+  <path fill="url(#towers)" stroke="none" opacity=".36" d="M0 23h1000v129H0z"/>
+  <path d="M4 151V126h45v-18h22v13h33V85h32v30h16v-11h29V64h38v49h15V97h26v32h25v-23h43V77h24v49h12V88h20v-9h38v42h19V65h15V49h14v16h15v34h12v19h26V84h31v47h29V96h21v20h17V73h22v47h23v13h95v-14h28V89h20v24h20V53h27v41h18v25h19V78h20V66h29v43h24V94h29v57Z" fill="url(#grid)" opacity=".75"/>
+  <g stroke-width="1.35">
+    <path d="M668 150Q701 106 704 62h8q3 44 36 88h-12q-28-43-56 0zM700 62v-6h16v6zM704 56l3-35h2l3 35M708 21V3m-19 101h38v7h-38z"/>
+    <path d="M697 103l20-19-13-12 8-8m7 39-20-19 13-12-8-8m-11 47 24 14 8-14m-2 0-24 14-8-14m-8 24h10l-7 6m47-6h-10l7 6M706 32h4m-5 9h6m-6 8h6"/>
+  </g>
+  <path d="M0 147h1000M0 151h1000M0 156h1000" opacity=".7"/>
+  <path d="M0 154h1000" stroke-width="5" stroke-dasharray="2 42" opacity=".7"/>
+  <g fill="#c8ff5a" stroke="none">
+    <circle cx="708" cy="4" r="2"/><path d="M191 72h9v2h-9zm263 11h11v2h-11zm77 10h10v2h-10zm297-32h12v2h-12zm95 22h6v2h-6z"/>
+    <g stroke="#c8ff5a" stroke-width="2" stroke-dasharray="2 6">
+      <path d="M298 114h23m66-25h23m33-16h24m-24 28h27m36 35h39m73-50h12m211-9h4m45 23h30M108 92h20M955 118h23"/>
+    </g>
+  </g>
+</svg>

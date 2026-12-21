@@ -60,13 +60,14 @@ const attachPreview = createProjectPreview();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const filters = [...tools.querySelectorAll('.project-filters button')];
   const pad = n => String(n).padStart(2, '0');
-  let selected;
+  let selected, universe;
   const groups = [...document.querySelectorAll('[data-project-carousel]')].map(createGroup);
   function filterBy(button) {
     const category = button.textContent.trim();
     filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     groups.forEach(group => group.filter(category));
     selected = document.querySelector('.project:not([inert])');
+    universe?.refresh();
   }
   filters.forEach(button => button.onclick = () => filterBy(button));
   filterBy(filters[0]);
@@ -94,6 +95,7 @@ const attachPreview = createProjectPreview();
       button.setAttribute('aria-controls', track.id);
       button.onclick = () => {
         // A shortcut from the skills graph can point outside the current filter.
+        universe?.openClassic();
         if (card.hidden) filterBy(filters[0]);
         goTo(slides.indexOf(card));
       };
@@ -250,75 +252,10 @@ const attachPreview = createProjectPreview();
     return {filter};
   }
 
-  // Full-viewport dialog remains usable when browser fullscreen is unavailable.
   const viewer = document.querySelector('#showcase');
-  const launch = tools.querySelector('.show-launch');
-  if (!viewer?.showModal) { launch.hidden = true; return; }
-  const image = viewer.querySelector('img');
-  const [back, forward] = viewer.querySelectorAll('.show-nav button');
-  let collection, index, touchX, touchY, ownsScreen = false;
-  function show(i) {
-    const direction = Math.sign(i - index);
-    index = (i + collection.length) % collection.length;
-    const card = collection[index];
-    const source = card.querySelector('.browser-screen img');
-    const group = card.closest('[data-project-carousel]').querySelector('h3').textContent;
-    viewer.querySelector('.show-label').textContent = group + ' / ' + card.dataset.category;
-    viewer.querySelector('h2').textContent = card.querySelector('.project-title').textContent;
-    viewer.querySelector('.show-nav span').textContent = pad(index + 1) + ' / ' + pad(collection.length);
-    viewer.querySelector('.show-links').replaceChildren(...Array.from(card.querySelectorAll('.project-links a'), link => {
-      const action = link.cloneNode(true);
-      action.removeAttribute('class');
-      return action;
-    }));
-    viewer.querySelector('.show-caption p').textContent = card.querySelector('.project-content > p:not(.eyebrow)').textContent;
-    viewer.querySelector('.show-caption ul').replaceChildren(...Array.from(card.querySelectorAll('.tags li'), tag => tag.cloneNode(true)));
-    image.alt = source.alt;
-    image.src = source.src;
-    image.getAnimations?.().forEach(effect => effect.cancel());
-    if (direction && !reduced.matches && image.animate) image.animate([
-      {opacity:.3, transform:'translateX(' + direction * 6 + '%) scale(.96)'}, {opacity:1, transform:'none'}
-    ], {duration:320, easing:'ease-out'});
+  if (viewer?.showModal && window.initProjectUniverse) {
+    universe = window.initProjectUniverse(tools, viewer, () => selected);
+  } else {
+    tools.querySelector('.show-launch').hidden = true;
   }
-  launch.onclick = () => {
-    collection = [...document.querySelectorAll('#projects article.project:not([hidden])')];
-    index = Math.max(0, collection.indexOf(selected));
-    viewer.querySelector('.show-nav').hidden = collection.length === 1;
-    show(index);
-    viewer.showModal();
-    if (document.fullscreenEnabled && !document.fullscreenElement) {
-      document.documentElement.requestFullscreen().then(() => {
-        ownsScreen = true;
-        if (!viewer.open) document.exitFullscreen();
-      }).catch(() => { /* Keep the viewport dialog. */ });
-    }
-  };
-  viewer.addEventListener('close', () => {
-    if (ownsScreen && document.fullscreenElement) document.exitFullscreen();
-    ownsScreen = false;
-  });
-  document.addEventListener('fullscreenchange', () => {
-    if (ownsScreen && !document.fullscreenElement) viewer.close();
-  });
-  window.addEventListener('hashchange', () => { if (viewer.open) viewer.close(); });
-  viewer.querySelector('.show-close').onclick = () => viewer.close();
-  back.onclick = () => show(index - 1);
-  forward.onclick = () => show(index + 1);
-  viewer.onkeydown = event => {
-    if (event.altKey || event.metaKey || event.ctrlKey || collection.length === 1) return;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault();
-      show(index + (event.key === 'ArrowRight' ? 1 : -1));
-    }
-  };
-  viewer.ontouchstart = event => {
-    touchX = event.touches.length === 1 ? event.touches[0].clientX : null;
-    touchY = event.touches[0].clientY;
-  };
-  viewer.ontouchend = event => {
-    if (touchX === null || collection.length < 2) return;
-    const dx = event.changedTouches[0].clientX - touchX;
-    const dy = event.changedTouches[0].clientY - touchY;
-    if (Math.abs(dx) > Math.max(48, Math.abs(dy) * 1.5)) show(index - Math.sign(dx));
-  };
 })();
