@@ -62,19 +62,101 @@ document.addEventListener('DOMContentLoaded', () => {
   hud.className='city-hud';
   hud.setAttribute('aria-hidden','true');
   hud.hidden=true;
-  hud.innerHTML='<small></small><strong></strong><p></p><span>Enter destination ↗</span>';
+  hud.innerHTML=`
+    <div><small></small><time></time></div>
+    <svg viewBox="0 0 240 56" fill="none" stroke="currentColor" stroke-linejoin="round">
+      <path opacity=".45" d="M0 50h240M18 54h50m10 0h20m35 0h47m7 0h38M6 50V38h9v-6h10v18m4 0V24h9v26m4 0V12h7v38m3 0V33h9v17M180 50V31h11v19m6 0V18h9v32m4 0V28h9v22m5 0V38h10v12M31 28v16m4-16v16m10-28v22m155-16v19m3-19v19m10-9v12"/>
+      <path class="landmark" pathLength="1"/>
+    </svg>
+    <strong></strong><p></p><span></span>`;
   map.append(hud);
-  function preview(city){
+  const time = hud.querySelector('time');
+  const position = hud.querySelector('span');
+  const landmark = hud.querySelector('.landmark');
+  let timer, coordsReady;
+  function preview(city) {
+    clearInterval(timer);
     hud.hidden=!city;
+    map.classList.toggle('previewing',!!city);
     if(!city) return;
-    const country=countries[city.code];
-    hud.querySelector('small').textContent=city.name+(country===city.name?'':' / '+country);
+    const [timeZone, drawing]=atlasLandmarks[city.code];
+    const format = new Intl.DateTimeFormat('en-GB',{timeZone,hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const updateTime=()=>{ time.dateTime=time.textContent=format.format(new Date()); };
+    updateTime();
+    timer=setInterval(updateTime,1000);
+    hud.querySelector('small').textContent=city.name;
+    landmark.setAttribute('d',drawing);
+    if(!reduced.matches && !paused) {
+      landmark.getAnimations().forEach(animation=>animation.cancel());
+      landmark.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:680,easing:'ease-out'});
+    }
     hud.querySelector('strong').textContent=city.target.dataset.title;
     hud.querySelector('p').textContent=previews[city.id];
     hud.dataset.side=city.side;
     hud.style.setProperty('--row',city.row+'%');
-    city.link.style.setProperty('--hud-height',hud.offsetHeight+'px');
+    coordsReady=false;
+    position.textContent=coords(city.lng,city.lat);
   }
+  new ResizeObserver(() => {
+    if (hover && !hud.hidden) hover.link.style.setProperty('--hud-height',hud.offsetHeight+'px');
+  }).observe(hud);
+
+  function connectCity(radius,project) {
+    const [pinX,pinY,depth]=project(hover.vector);
+    if(compact.matches) {
+      // Dock on the opposite side of the globe from the selected pin.
+      hud.classList.toggle('above',pinY>0);
+      return;
+    }
+    const progress=paused || reduced.matches ? 1 : clamp((clock-routeStart)/.46,0,1);
+    if(!coordsReady) {
+      const t=1-(1-progress)**3;
+      position.textContent=coords(hover.lng*t,hover.lat*t);
+      coordsReady=progress===1;
+    }
+    ctx.save();
+    ctx.globalAlpha=.78;
+    ctx.lineWidth=1;
+    const sign=hover.side==='west'?-1:1;
+    const ex=sign*w*.25, ey=(hover.row/100-.5)*h;
+    const elbow=sign*radius*1.06;
+    const onGlobe=depth>.025;
+    const x=onGlobe?pinX:sign*radius*.866;
+    const y=onGlobe?pinY:Math.sign(ey)*radius*.5;
+    // Keep the line legible on both the light page and the dark planet.
+    const ink=ctx.createLinearGradient(ex,ey,x,y);
+    ink.addColorStop(0,accent);
+    ink.addColorStop(.45,'#c8ff5a');
+    ctx.strokeStyle=ink;
+    if(!onGlobe) ctx.setLineDash([4,5]);
+    ctx.beginPath();
+    ctx.moveTo(ex,ey);
+    ctx.lineTo(elbow,ey);
+    ctx.lineTo(elbow+(x-elbow)*progress,ey+(y-ey)*progress);
+    ctx.stroke();
+    circle(ex,ey,3,accent);
+    ctx.restore();
+  }
+
+  // The flight strip is transient. Bangkok is the home destination, not a BKK-to-BKK flight.
+  const strip=document.createElement('div');
+  strip.className='flight-strip';
+  strip.setAttribute('aria-hidden','true');
+  strip.innerHTML=`
+    <div><b></b><small></small></div>
+    <div class="flight-path"><svg viewBox="0 0 24 24"><path d="M2 5l2-1 5 6h5L9 1h3l7 9h2q4 2 0 4h-2l-7 9H9l5-9H9l-5 6-2-1 3-7z"/></svg></div>
+    <div><b></b><small></small></div>
+    <strong></strong>`;
+  map.append(strip);
+  function departure(city) {
+    const source=city===cities[0]?{code:'PS.',name:'Portfolio'}:cities[0];
+    [source,city].forEach((stop,i)=>{
+      strip.querySelectorAll('b')[i].textContent=stop.code;
+      strip.querySelectorAll('small')[i].textContent=stop.name;
+    });
+    strip.querySelector('strong').textContent=city.target.dataset.title;
+  }
+
   // Illustrative great-circle routes with a raised midpoint.
   const arcs = cities.slice(1).map(city => Array.from({length:101},(_,i) => {
     const t = i/100;
@@ -130,77 +212,214 @@ document.addEventListener('DOMContentLoaded', () => {
     if(fill){ctx.fillStyle=fill;ctx.fill();}
     if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}
   }
-  // Fixed star positions keep the field stable across resizes and theme switches.
-  const stars = Array.from({length:220}, (_,i) => {
-    const noise = n => Math.abs(sin((i+1)*n)*43758.5453)%1;
-    return [noise(12.9898)-.5,noise(78.233)-.5,noise(23.17)];
-  });
+  // Draw the fine dust once. The three star depths follow the pointer at different speeds.
+  const noise = n => Math.abs(sin(n*12.9898)*43758.5453)%1;
+  const stars=Array.from({length:360},(_,i)=>[noise(i+1)-.5,noise(i+815)-.5,noise(i+666)]);
   const pointer = {x:0,y:0,tx:0,ty:0};
+  const dust=document.createElement('canvas');
+  dust.width=1080;
+  dust.height=560;
+  const dustCtx=dust.getContext('2d');
+  dustCtx.fillStyle='#cef0c5';
+  for(let i=0;i<5400;i++){
+    const x=noise(i+73)*dust.width;
+    const spread=noise(i+3)+noise(i+1)+noise(i+13)-1.5;
+    const y=490-x*.4+48*sin(x*.009)+spread*118;
+    dustCtx.globalAlpha=.03+noise(i+339)*.17;
+    dustCtx.fillRect(x,y,.8,.8);
+  }
   function sky(radius) {
     ctx.save();
+    if(!light) {
+      ctx.globalAlpha=hover ? .28 : .73;
+      ctx.drawImage(dust,-w*.52+pointer.x*6,-h*.52+pointer.y*5,w*1.04,h*1.04);
+    }
     ctx.fillStyle=light?'#345623':'#e3fceb';
-    const count=Math.min(stars.length, Math.ceil(w*h/4200));
+    const count=Math.min(stars.length,Math.ceil(w*h/3050));
     for(let i=0;i<count;i++) {
       const [u,v,depth]=stars[i];
-      const x=u*w+pointer.x*depth*15, y=v*h+pointer.y*depth*10;
+      const parallax=depth>.92?22:depth>.54?10:3;
+      const x=u*w+pointer.x*parallax, y=v*h+pointer.y*parallax*.7;
       if(x*x+y*y<radius*radius) continue;
       const size=.7+depth**3*1.3;
-      ctx.globalAlpha=(.22+.48*depth)*(light ? .62:1);
+      ctx.globalAlpha=(.24+.44*depth)*(light ? .62 : 1)*(hover ? .58 : 1);
       if(!compact.matches && Math.abs(u)>.25) ctx.globalAlpha*=.45;
       ctx.fillRect(x,y,size,size);
-      if(depth>.96) {
+      if(depth>.963) {
         ctx.globalAlpha*=.55;
         ctx.fillRect(x-2,y+.5,6,1);
         ctx.fillRect(x+.5,y-2,1,6);
       }
     }
-    const glow=ctx.createRadialGradient(0,0,radius*.98,0,0,radius*1.2);
-    glow.addColorStop(0,light?'#49731242':'#baff544d');
-    glow.addColorStop(.29,light?'#49731215':'#a2f84c16');
+    // One short crossing every 14 seconds, away from the destination text.
+    const t=(clock+9)%14;
+    if(t<1 && !paused && !hover && !reduced.matches) {
+      const side=Math.floor((clock+9)/14)%2?1:-1;
+      ctx.translate(side*(radius*.81+t*radius*.72),-h*.49+t*radius*.57);
+      ctx.rotate(side===1 ? .67 : PI-.67);
+      ctx.globalAlpha=sin(t*PI)*.86;
+      const tail=ctx.createLinearGradient(-85,0,0,0);
+      tail.addColorStop(0,'transparent'); tail.addColorStop(1,light?accent:'#e6ffdb');
+      ctx.fillStyle=tail;
+      ctx.fillRect(-85,0,85,1);
+      circle(0,0,1.5,light?accent:'#fff');
+    }
+    const glow=ctx.createRadialGradient(0,0,radius*.99,0,0,radius*1.18);
+    glow.addColorStop(0,light?'#49731250':'#baff545c');
+    glow.addColorStop(.26,light?'#49731215':'#a2f84c16');
     glow.addColorStop(1,'transparent');
     ctx.globalAlpha=1;
-    circle(0,0,radius*1.2,glow);
+    circle(0,0,radius*1.18,glow);
     ctx.restore();
   }
 
-  // Split one inclined circular orbit into two passes so Earth occludes its far side.
-  function orbit(radius,front) {
-    const a=radius*(compact.matches ? 1.23 : 1.29), b=a*.28;
-    const phase=(clock*.18+2.83)%(2*PI);
-    ctx.save();
-    ctx.rotate(compact.matches ? -.61 : -.39);
-    ctx.globalAlpha=hover ? .42 : 1;
+  // Stylized light clusters, fixed to geography rather than to screen pixels.
+  const nightLights = [
+    [100,14],[139,36],[121,31],[127,37],[114,23],[116,40],[105,21],[107,11],[121,15],
+    [106,-6],[103,1],[151,-34],[145,-38],[153,-27],[116,-32],[174,-37],[135,35],
+    [78,28],[73,19],[88,23],[80,13],[90,24],[67,25],[55,25],[51,36],[31,30],
+    [29,41],[37,56],[2,49],[0,51],[14,52],[9,45],[5,52],[-4,40],[19,48],
+    [3,6],[28,-26],[37,-1],[-74,41],[-87,42],[-79,44],[-118,34],[-122,38],
+    [-97,33],[-95,30],[-99,19],[-46,-23],[-43,-23],[-58,-35],[-77,-12],[-74,5]
+  ].flatMap(([lon,lat],i)=>Array.from({length:18},(_,j)=>{
+    const a=noise(i*19+j)*2*PI, d=j*.16;
+    return point(lon+cos(a)*d,lat+sin(a)*d*.72);
+  }));
+
+  function earth(radius,cy,sy,cp,sp,project,trace) {
+    // A moving light direction with a soft terminator across the dot map.
+    const sunAngle=.46+.32*sy+.14*sp;
+    const sx=-cos(sunAngle), syView=-sin(sunAngle);
+    const daylight=.24+.21*cy;
+    const ocean=ctx.createRadialGradient(radius*sx*.67,radius*syView*.67,0,0,0,radius*1.15);
+    ocean.addColorStop(0,'#244433');
+    ocean.addColorStop(.66,'#10251e');
+    ocean.addColorStop(1,'#091411');
+    circle(0,0,radius,ocean);
     ctx.beginPath();
-    ctx.ellipse(0,0,a,b,0,front?0:PI,front?PI:2*PI);
-    ctx.strokeStyle=front?'#dafaa450':(light?'#395f005c':'#c8ff5a45');
+    grid.forEach(trace);
+    ctx.strokeStyle='#9cd99b38';ctx.stroke();
+    ctx.fillStyle='#c8ff5a';
+    const size=clamp(radius*.007,1.3,4.5);
+    for(const [x,y,z] of land) {
+      const depth=x*sy+z*cy;
+      const facing=y*sp+depth*cp;
+      if(facing<=0) continue;
+      const u=x*cy-z*sy, v=depth*sp-y*cp;
+      const incidence=u*sx+v*syView+daylight*facing;
+      ctx.globalAlpha=clamp(.26+.49*facing+.36*incidence,.19,1);
+      ctx.fillRect(u*radius-size/2,v*radius-size/2,size,size);
+    }
+    ctx.globalAlpha=1;
+    const shadow=ctx.createLinearGradient(sx*radius,syView*radius,-sx*radius,-syView*radius);
+    shadow.addColorStop(.41,'#03090b00');
+    shadow.addColorStop(.68+daylight*.28,'#03090ba8');
+    shadow.addColorStop(1,'#03090bd6');
+    circle(0,0,radius,shadow);
+    const dot=clamp(radius*.004,1,2.8);
+    ctx.fillStyle='#eeffc8';
+    for (const p of nightLights) {
+      const [x,y,z]=project(p);
+      if(z<=0) continue;
+      const shade=-(x*sx+y*syView)/radius-daylight*z;
+      if(shade<0) continue;
+      ctx.globalAlpha=Math.min(.94,shade*1.5);
+      ctx.fillRect(x,y,dot,dot);
+    }
+    ctx.globalAlpha=1;
+    const rim=ctx.createRadialGradient(0,0,radius*.85,0,0,radius);
+    rim.addColorStop(0,'#88ef9000');rim.addColorStop(.85,'#88ef9015');rim.addColorStop(1,'#afff754d');
+    const edge=ctx.createLinearGradient(sx*radius,syView*radius,-sx*radius,-syView*radius);
+    edge.addColorStop(0,'#efffc2');edge.addColorStop(.5,'#b5f67ecc');edge.addColorStop(1,'#8ebc7750');
+    ctx.lineWidth=1.25;
+    circle(0,0,radius,rim,edge);
+  }
+
+  function scan(radius,x,y,project,phase) {
+    // Aim at the closest visible destination as the satellite crosses it.
+    let target=null, distance=radius*.58;
+    for(const city of cities) {
+      const [cx,cy,z]=project(city.vector);
+      if(z<.12) continue;
+      const d=hypot(x-cx,y-cy);
+      if(d<distance){ distance=d; target=[cx,cy]; }
+    }
+    const cycle=clock%5.6;
+    const power=target ? 1-distance/(radius*.58) : cycle<2.8?sin(PI*cycle/2.8):0;
+    if(power<.03) return;
+    const [tx,ty]=target || [radius*.75*cos(phase),radius*.35*sin(phase+cycle)];
+    const length=hypot(tx-x,ty-y);
+    if(length<14) return;
+    ctx.save();
+    ctx.translate(tx,ty);
+    ctx.globalAlpha=power;
+    const spread=clamp(length*.22,10,42);
+    ctx.rotate(Math.atan2(y-ty,x-tx));
+    const beam=ctx.createLinearGradient(0,0,length,0);
+    beam.addColorStop(0,'#c8ff5a18'); beam.addColorStop(1,'#dcff9688');
+    ctx.beginPath();ctx.moveTo(length,0);ctx.lineTo(0,spread);ctx.lineTo(0,-spread);ctx.closePath();
+    ctx.fillStyle=beam;ctx.fill();
+    ctx.scale(.44,1);
+    ctx.lineWidth=1;
+    circle(0,0,spread,'#baff5412','#c8ff5ab5');
+    if(target) {
+      const wave=clock%1.4/1.4;
+      ctx.globalAlpha=power*(1-wave);
+      circle(0,0,spread+wave*40,null,'#e0ff94');
+    }
+    ctx.restore();
+  }
+
+  // Project a tilted orbit in two passes so Earth obscures its far side.
+  function orbit(radius,front,project) {
+    const a=radius*(compact.matches?1.19:1.27), b=a*.28;
+    const phase=(clock*.18+2.61)%(2*PI);
+    const incline=compact.matches?-.61:-.39;
+    const u=a*cos(phase),v=b*sin(phase);
+    const x=u*cos(incline)-v*sin(incline), y=v*cos(incline)+u*sin(incline);
+    const inFront=phase<PI;
+    ctx.save();
+    ctx.globalAlpha=hover ? .32 : 1;
+    ctx.beginPath();
+    ctx.ellipse(0,0,a,b,incline,front?0:PI,front?PI:2*PI);
+    ctx.strokeStyle=light?'#54841a88':front?'#dafaa456':'#c8ff5a45';
     ctx.lineWidth=1;
     ctx.stroke();
-    if((phase<PI)===front){
-      ctx.translate(a*cos(phase),b*sin(phase));
-      ctx.rotate(Math.atan2(b*cos(phase),-a*sin(phase)));
-      const scale=clamp(r/235,.66,1.16);
+    if(front===inFront){
+      if(!hover && !paused && !reduced.matches && (front || hypot(x,y)>radius*1.04)) {
+        scan(radius,x,y,project,phase);
+      }
+      ctx.translate(x,y);
+      ctx.rotate(incline+Math.atan2(b*cos(phase),-a*sin(phase)));
+      const scale=clamp(r/245,.63,1.12)*(1+.13*sin(phase));
       ctx.scale(scale,scale);
       ctx.fillStyle='#0c1610';
-      ctx.strokeStyle='#d2fa81';
-      ctx.beginPath();
-      ctx.moveTo(-6,0);ctx.lineTo(6,0);ctx.stroke();
-      for (const x of [-14,5]) {
-        ctx.fillRect(x,-3,9,6);ctx.strokeRect(x,-3,9,6);
-        ctx.fillStyle='#86b846';
-        ctx.fillRect(x+4,-3,1,6);
-        ctx.fillStyle='#0c1610';
+      ctx.strokeStyle=light?'#537f27':'#c7f987';
+      ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(9,0);ctx.stroke();
+      // Solar arrays roll about the satellite's long axis.
+      ctx.save();
+      ctx.transform(1,0,.3*cos(phase),.8+.2*cos(phase*2),0,0);
+      for(const start of [-23,8]){
+        ctx.fillStyle='#183229';
+        ctx.fillRect(start,-5,15,10);ctx.strokeRect(start,-5,15,10);
+        ctx.fillStyle='#c8ff5a94';
+        ctx.fillRect(start,0,15,.8);
+        for(let col=1;col<4;col++)ctx.fillRect(start+col*3.75,-5,.8,10);
       }
-      ctx.fillRect(-3,-5,6,10);
-      ctx.strokeStyle='#fff';
-      ctx.strokeRect(-3,-5,6,10);
-      circle(0,0,1.7,'#c8ff5a');
+      ctx.restore();
+      ctx.fillStyle='#223629';
+      ctx.fillRect(-4,-6,8,12);
+      ctx.strokeStyle='#f5ffe7';ctx.strokeRect(-4,-6,8,12);
+      ctx.fillStyle='#edffca';ctx.fillRect(-4,-6,8,3);
+      ctx.beginPath();ctx.arc(0,7,4,0,PI);ctx.stroke();
+      circle(0,1,2,'#c8ff5a');
     }
     ctx.restore();
   }
 
   function routes(project,trace) {
     arcs.forEach((arc,i)=>{
-      const reverse=hover===cities[0] && i===0;
+      const reverse=hover===cities[0] && i===0 && !flight;
       const active=hover===cities[i+1] || reverse;
       ctx.beginPath();
       trace(arc);
@@ -208,7 +427,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.strokeStyle=active?'#c8ff5a':hover?'#edffdd38':'#edffdd88';
       ctx.stroke();
       if(!active) return;
-      const t=paused || reduced.matches ? .55 : Math.min(1,(clock-routeStart)%1.9/1.48);
+      const t=flight ? flight.progress : paused || reduced.matches ? .55 : Math.min(1,(clock-routeStart)%1.9/1.48);
       ctx.save();
       ctx.shadowColor='#c8ff5a';
       ctx.shadowBlur=8;
@@ -247,7 +466,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.save();
     ctx.translate(w/2,h/2);
     sky(radius);
-    orbit(radius,false);
+    orbit(radius,false,project);
     // Fine azimuth ticks outside the limb.
     ctx.globalAlpha=.4;
     ctx.strokeStyle=muted;
@@ -260,31 +479,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     ctx.stroke();
     ctx.globalAlpha=1;
-    const ocean=ctx.createRadialGradient(-radius*.28,-radius*.38,0,0,0,radius);
-    ocean.addColorStop(0,'#1c332a');
-    ocean.addColorStop(.78,'#0c1714');
-    ocean.addColorStop(1,'#192c20');
-    circle(0,0,radius,ocean,'#b7f679bb');
-    ctx.beginPath();
-    grid.forEach(trace);
-    ctx.strokeStyle='#9cd99b36';
-    ctx.stroke();
-    // Depth shading keeps the globe spherical while preserving the dot grid.
-    ctx.fillStyle='#c8ff5a';
-    const size=clamp(radius*.007,1.3,4.5);
-    for (let i=0;i<land.length;i++) {
-      const [x,y,z]=land[i];
-      const depth=x*sy+z*cy;
-      const facing=y*sp+depth*cp;
-      if(facing<=0) continue;
-      const u=(x*cy-z*sy)*radius, v=(depth*sp-y*cp)*radius;
-      ctx.globalAlpha=clamp(.25+.65*facing-.2*v/radius,.16,1);
-      ctx.fillRect(u-size/2,v-size/2,size,size);
-    }
-    ctx.globalAlpha=1;
-    orbit(radius,true);
+    earth(radius,cy,sy,cp,sp,project,trace);
+    orbit(radius,true,project);
     routes(project,trace);
     ctx.lineWidth=1;
+    if(hover && !flight) connectCity(radius,project);
     const labels=[];
     for(const city of cities){
       const [x,y,z]=project(city.vector);
@@ -322,21 +521,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     }
-    if(hover && !compact.matches && !flight) {
-      const sign=hover.side==='west'?-1:1;
-      const ex=sign*w*.25, ey=(hover.row/100-.5)*h;
-      ctx.strokeStyle=accent;
-      ctx.beginPath();
-      ctx.moveTo(ex,ey);
-      ctx.lineTo(sign*radius*1.06,ey);
-      if(hover.visible) ctx.lineTo(hover.x-w/2,hover.y-h/2);
-      else {
-        ctx.setLineDash([4,5]);
-        ctx.lineTo(sign*radius*.866,Math.sign(ey)*radius*.5);
-      }
-      ctx.stroke();
-      circle(ex,ey,3,accent);
-    }
     ctx.restore();
     const info = hover ? hover.name+' / '+coords(hover.lng,hover.lat) : coords(angle(yaw),pitch);
     if(readout.textContent!==info) readout.textContent=info;
@@ -350,7 +534,8 @@ document.addEventListener('DOMContentLoaded', () => {
     framing=null;
     // Frame the midpoint when an endpoint is hidden behind the horizon.
     // Only move for menu previews, never move a pin out from under the pointer.
-    if(city && fromMenu && !paused && !reduced.matches && !entering && (!city.visible || !cities[0].visible)){
+    if(city && fromMenu && entering) finishIntro();
+    if(city && fromMenu && !paused && !reduced.matches && (!city.visible || !cities[0].visible)){
       const [x,y,z]=city.vector.map((v,i)=>v+cities[0].vector[i]);
       framing={from:yaw,lat:pitch,turn:angle(Math.atan2(x,z)/rad-yaw),to:Math.atan2(y,hypot(x,z))/rad};
     }
@@ -372,7 +557,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const bounds=canvas.getBoundingClientRect();
     if (bounds.top < 65 || bounds.bottom > innerHeight) canvas.scrollIntoView({block:'center',behavior:'instant'});
     highlight(city);
-    flight={city,start:performance.now(),from:yaw,lat:pitch,turn:angle(city.lng-yaw)};
+    departure(city);
+    flight={city,start:performance.now(),from:yaw,lat:pitch,turn:angle(city.lng-yaw),progress:0};
+    strip.style.setProperty('--distance','0%');
     map.classList.add('flying');
     sync();
   }
@@ -382,7 +569,9 @@ document.addEventListener('DOMContentLoaded', () => {
       last=now;
       if(flight) {
         const {city,start,from,lat,turn}=flight;
-        const progress=clamp((now-start)/900,0,1);
+        const progress=clamp((now-start)/820,0,1);
+        flight.progress=progress;
+        strip.style.setProperty('--distance',progress*100+'%');
         const t=Math.min(1,progress*1.32);
         const ease=t*t*(3-2*t);
         yaw=from+turn*ease;
@@ -408,7 +597,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const ease=t*t*(3-2*t);
           yaw=framing.from+framing.turn*ease;
           pitch=framing.lat+(framing.to-framing.lat)*ease;
-          if(t===1) { framing=null; routeStart=clock; }
+          if(t===1) framing=null;
         } else if(!drag && !hover && now>idleUntil) yaw=angle(yaw+dt*1.65);
         clock+=dt;
       }
@@ -445,6 +634,7 @@ document.addEventListener('DOMContentLoaded', () => {
     entering=false;
     map.classList.remove('introducing');
     zoom=1;
+    if(e.pointerType==='touch') highlight(hit(e.clientX,e.clientY));
     canvas.setPointerCapture(e.pointerId);
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,moved:false};
   };
@@ -472,6 +662,7 @@ document.addEventListener('DOMContentLoaded', () => {
     drag=null;
     if(city) fly(city);
   };
+  canvas.onpointercancel=()=>highlight(null);
   canvas.onlostpointercapture=()=>{drag=null;};
   canvas.onpointerleave=()=>highlight(null);
   canvas.onkeydown=e=>{
@@ -495,7 +686,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('atlas-reset').onclick=reset;
   pause.onclick=()=>{paused=!paused;sync();};
   reduced.addEventListener('change',()=>{paused=reduced.matches;cancelFlight();sync();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape' && flight){cancelFlight();sync();}});
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape') return;
+    if(flight){cancelFlight();sync();}
+    else if(hover) highlight(null);
+  });
   function setView(globe) {
     atlas.hidden=!globe;
     list.hidden=globe;

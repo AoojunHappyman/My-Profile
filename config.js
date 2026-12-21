@@ -109,6 +109,11 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
   function transition(page,n) {
     stopMotion();
     if (reduced.matches || !page.animate || document.hidden) return;
+    // A globe flight already covers navigation. Crossfade straight into the page.
+    if (document.querySelector('.atlas-map.flying')) {
+      entrances.push(page.animate([{ opacity:.24 }, { opacity:1 }], {duration:210, easing:'ease-out'}));
+      return;
+    }
     curtain.querySelector('small').textContent = 'PS.   /   ' + (n ? String(n).padStart(2,'0') + ' — ' + String(pages.length-1).padStart(2,'0') : 'INDEX');
     curtain.querySelector('strong').textContent = n ? names[n] : 'Portfolio';
     const ease = 'cubic-bezier(.65,0,.2,1)';
