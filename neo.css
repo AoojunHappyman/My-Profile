@@ -1078,9 +1078,14 @@ body:has(#showcase[open]) { overflow:hidden; }
   border:1px solid var(--line); background:var(--surface);
 }
 .credential { min-width:0; padding:clamp(16px,2vh,24px); }
-.certificate-card h3 {
+.cert-heading, .credential > h3 {
   margin:10px 0 6px; font-size:clamp(21px,1.95vw,32px);
   line-height:1.13; min-height:2.26em; text-wrap:balance;
+}
+.cert-heading h3 { margin:0; font:inherit; font-weight:900; }
+.cert-heading p {
+  margin:6px 0 0; color:var(--accent);
+  font:500 clamp(11px,.95vw,14px)/1.35 Consolas,monospace;
 }
 .certificate-card .eyebrow { margin:0; font-size:11px; letter-spacing:.09em; }
 .certificate-date { margin:0; font-size:13px; color:var(--muted); }
@@ -1254,7 +1259,8 @@ body:has(#certificate-viewer[open]) { overflow:hidden; }
   .badge-stage { height:auto; border:0; border-right:1px solid var(--line); }
   .badge-base { height:10px; }
   .credential { padding:10px; }
-  .certificate-card h3 { margin:5px 0; min-height:0; font-size:clamp(18px,3vw,24px); }
+  .cert-heading p { display:none; }
+  .cert-heading, .credential > h3 { margin:5px 0; min-height:0; font-size:clamp(18px,3vw,24px); }
   .certificate-card .eyebrow { font-size:10px; letter-spacing:.04em; }
   .certificate-actions,.cert-details { margin-top:9px; }
   .cert-details summary { padding-top:5px; font-size:13px; }
@@ -1269,7 +1275,7 @@ body:has(#certificate-viewer[open]) { overflow:hidden; }
   #certificates .london-skyline { max-height:38px; width:44%; }
   .certificate-card { grid-template-columns:26% minmax(0,1fr); --badge:clamp(56px,16vw,100px); }
   .certificate-grid { gap:8px; }
-  .certificate-card h3 { font-size:17px; }
+  .cert-heading, .credential > h3 { font-size:17px; }
   .certificate-actions,.cert-details { margin-top:6px; }
 }
 @media(max-width:760px) {
