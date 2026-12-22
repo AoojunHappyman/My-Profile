@@ -828,6 +828,10 @@ label { font-family: Consolas, monospace; text-transform: uppercase; }
   .timeline-row .row-label { display: none; }
   .project-browser-visual { padding: 18px; min-height: 280px; }
 }
+@media (901px <= width <= 1000px) {
+  .nav .brand-name { display: none; }
+  .nav-links { gap: 14px; }
+}
 @media (max-width: 900px) {
   .hero-grid { grid-template-columns: 1fr; }
   .hero-identity { width: 100%; max-width: 650px; }
