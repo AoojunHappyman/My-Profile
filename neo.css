@@ -1064,6 +1064,7 @@ body:has(#showcase[open]) { overflow:hidden; }
 .eye-wheel { transform-origin:385px 83px; }
 .thames { opacity:.45; }
 .thames-boat { transform:translateX(300px); }
+.certificate-card + .certificate-card { margin-top:clamp(24px,3vw,44px); }
 .certificate-card {
   display:grid; grid-template-columns:minmax(260px,36%) minmax(0,1fr);
   align-items:center; gap:clamp(24px,3.5vw,56px);
@@ -1083,7 +1084,7 @@ body:has(#showcase[open]) { overflow:hidden; }
   font:600 11px/1.4 Consolas,monospace; letter-spacing:.1em;
 }
 .cert-facts dd { display:flex; align-items:center; margin:0; min-height:24px; position:relative; font-size:14px; }
-#cert-id { font:13px/1.5 Consolas,monospace; overflow-wrap:anywhere; }
+.cert-id { font:13px/1.5 Consolas,monospace; overflow-wrap:anywhere; }
 .credential svg,.document-dock svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; fill:none; }
 .cert-copy,.qr-toggle { color:var(--accent); background:none; border:none; padding:0; }
 .cert-copy { flex:none; width:40px; height:40px; margin:-8px 0; }
@@ -1096,22 +1097,22 @@ body:has(#showcase[open]) { overflow:hidden; }
   padding:9px 12px; font:500 13px/1.25 Consolas,monospace; cursor:help;
 }
 .cert-skills button:is(:hover,:focus-visible),.cert-skills .show-tip button { color:var(--accent); border-color:currentColor; }
-.cert-skills [role=tooltip],.copy-result:not(:empty),#credly-code {
+.cert-skills [role=tooltip],.copy-result:not(:empty),.cert-qr {
   position:absolute; bottom:calc(100% + 10px); z-index:3; right:0; padding:12px 14px;
   background:var(--bg); border:1px solid var(--line); box-shadow:0 10px 30px #0003;
   font:500 13px/1.5 Inter,sans-serif; color:var(--text);
 }
 .cert-skills [role=tooltip] { display:none; width:min(230px,72vw); left:var(--tip-left,0); }
 .cert-skills .show-tip [role=tooltip] { display:block; }
-.cert-skills [role=tooltip]::after,#credly-code::after { content:''; position:absolute; inset:100% 0 -12px; }
+.cert-skills [role=tooltip]::after,.cert-qr::after { content:''; position:absolute; inset:100% 0 -12px; }
 .certificate-actions { display:flex; gap:16px; flex-wrap:wrap; margin-top:26px; }
 .certificate-actions .button { box-shadow:none; border-width:1px; text-transform:none; font-size:14px; gap:12px; padding:12px 18px; min-height:48px; }
 .credential-verify { display:flex; position:relative; }
 .credential-verify .button { flex:1; border-color:var(--line); }
 .qr-toggle { width:48px; border:1px solid var(--line); border-left:0; }
 .qr-toggle:is(:hover,[aria-expanded=true]) { color:var(--on-highlight); background:var(--highlight); }
-#credly-code { text-align:center; font-size:12px; }
-#credly-code img { display:block; margin:0 auto 8px; max-width:none; }
+.cert-qr { text-align:center; font-size:12px; }
+.cert-qr img { display:block; margin:0 auto 8px; max-width:none; }
 .badge-stage {
   display:grid; place-items:center; position:relative; isolation:isolate; overflow:hidden;
   min-height:clamp(320px,29vw,420px); height:100%;
@@ -1228,7 +1229,7 @@ body:has(#certificate-viewer[open]) { overflow:hidden; }
   .certificate-actions { gap:10px; }
   .certificate-actions > * { flex:1 1 100%; }
   .certificate-actions .button { justify-content:center; }
-  #cert-id { font-size:12px; }
+  .cert-id { font-size:12px; }
 }
 @media(max-width:760px) {
   .london-skyline { top:0; bottom:auto; width:55%; max-height:66px; }
