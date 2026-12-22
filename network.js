@@ -50,6 +50,7 @@ function initSkillNetwork(cards, projects) {
 
   // A local mask keeps the marks monochrome until a list item is highlighted.
   const brands = {
+    Tableau:['tableau','#5799d2','simple-icons'],Excel:['microsoftexcel','#21a366','simple-icons'],
     GeoPandas:['geopandas','#139c5a','simple-icons'],MapLibre:['maplibre','#396cb2','simple-icons'],
     'Leaflet.js':['leaflet','#199900','simple-icons'],
     Python:['python','#ffd845'],Java:['java','#ea2d2e'],TypeScript:['typescript','#3178c6'],
