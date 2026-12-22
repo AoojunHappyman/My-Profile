@@ -24,7 +24,7 @@
     copy.onclick = async () => {
       try {
         await navigator.clipboard.writeText(id.textContent);
-        result.textContent = 'Certificate ID copied';
+        result.textContent = 'ID copied';
       } catch {
         const range = document.createRange();
         range.selectNodeContents(id);
@@ -108,7 +108,8 @@
     const fx = old.width ? (x - old.left) / old.width : .5;
     const fy = old.height ? (y - old.top) / old.height : .5;
     zoom = Math.max(1, Math.min(4, value));
-    const fit = Math.min(sheet.offsetWidth, sheet.offsetHeight * 1860 / 1260);
+    const ratio = page.naturalHeight ? page.naturalWidth / page.naturalHeight : Infinity;
+    const fit = Math.min(sheet.offsetWidth, sheet.offsetHeight * ratio);
     page.style.width = Math.floor(fit * zoom) + 'px';
     sheet.classList.toggle('enlarged', zoom > 1);
     sheet.scrollLeft = page.offsetWidth * fx - sheet.clientWidth / 2;
@@ -197,6 +198,7 @@
       viewer.querySelector('#document-title').textContent = title;
       viewer.querySelectorAll('a').forEach(anchor => anchor.href = link.href);
       page.alt = title + ' certificate awarded to Pattanachai Sawetbunchoed';
+      page.onload = () => { if (viewer.open) setZoom(zoom); };
       page.src = card.dataset.preview;
       viewer.showModal();
       setZoom(1);
