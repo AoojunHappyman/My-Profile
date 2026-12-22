@@ -1070,7 +1070,7 @@ body:has(#showcase[open]) { overflow:hidden; }
 .thames { opacity:.45; }
 .thames-boat { transform:translateX(300px); }
 .certificate-grid {
-  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start;
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:start;
   gap:clamp(14px,1.7vw,28px);
 }
 .certificate-card {
@@ -1256,6 +1256,13 @@ body:has(#certificate-viewer[open]) { overflow:hidden; }
 .document-dock::before { content:''; order:1; height:22px; width:1px; background:#ffffff40; margin:0 5px; }
 .document-dock :is(a,.document-full,.document-close) { order:2; }
 .cert-spin { position:fixed; pointer-events:none; border-radius:11%; }
+.badge-face.agent-face { box-shadow:none; mask:url(databricks-agent.png) center/contain no-repeat; }
+@media (961px <= width < 1280px) {
+  .certificate-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:1550px) {
+  .credential-verify a svg,.certificate-actions .button span { display:none; }
+}
 @media(max-width:1150px) {
   .credential-verify a svg { display:none; }
   .cert-id { font-size:12px; }

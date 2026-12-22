@@ -49,7 +49,7 @@
       pinned = false;
       code.hidden = item !== verify;
       qr.setAttribute('aria-expanded', String(!code.hidden));
-      qr.setAttribute('aria-label', code.hidden ? 'Show Credly QR code' : 'Hide Credly QR code');
+      qr.setAttribute('aria-label', code.hidden ? 'Show verification QR code' : 'Hide verification QR code');
       if (!item || item === verify) return;
       item.classList.add('show-tip');
       const tip = item.querySelector('[role=tooltip]');

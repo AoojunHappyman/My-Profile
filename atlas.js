@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
     projects: count('#personal-projects article.project')+' personal · '+count('#team-projects article.project')+' team projects',
     skills: 'Python · SQL · Web development',
     experience: count('#activities .timeline-row')+' activities · '+count('#education .timeline-row')+' schools',
-    certificates: 'IBM SkillsBuild · Cisco Networking Academy',
+    certificates: 'Databricks · IBM · Cisco',
     contact: 'Email · LinkedIn · GitHub'
   };
   const countries={BKK:'Thailand',TYO:'Japan',SIN:'Singapore',SYD:'Australia',LON:'UK',NYC:'USA'};
