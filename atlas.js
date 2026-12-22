@@ -273,24 +273,74 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.restore();
   }
 
-  // Stylized light clusters, fixed to geography rather than to screen pixels.
-  const nightLights = [
-    [100,14],[139,36],[121,31],[127,37],[114,23],[116,40],[105,21],[107,11],[121,15],
-    [106,-6],[103,1],[151,-34],[145,-38],[153,-27],[116,-32],[174,-37],[135,35],
-    [78,28],[73,19],[88,23],[80,13],[90,24],[67,25],[55,25],[51,36],[31,30],
-    [29,41],[37,56],[2,49],[0,51],[14,52],[9,45],[5,52],[-4,40],[19,48],
-    [3,6],[28,-26],[37,-1],[-74,41],[-87,42],[-79,44],[-118,34],[-122,38],
-    [-97,33],[-95,30],[-99,19],[-46,-23],[-43,-23],[-58,-35],[-77,-12],[-74,5]
-  ].flatMap(([lon,lat],i)=>Array.from({length:18},(_,j)=>{
-    const a=noise(i*19+j)*2*PI, d=j*.16;
-    return point(lon+cos(a)*d,lat+sin(a)*d*.72);
-  }));
+  // Build illustrative clusters around real city centers. Lights move with the land
+  // through rotation, zoom and the transition from daylight to night.
+  const neighborhoods = (typeof cityLights === 'undefined' ? [] : cityLights).map(([lng,lat,tier],i)=>{
+    const center=point(lng,lat);
+    const bearing=2*PI*noise(i+187);
+    const streets=Array.from({length:[1,4,9,17,28][tier]},(_,j)=>{
+      const seed=i*31+j;
+      const direction=bearing+(j%3)*PI/3+(noise(seed+281)-.5)*.62;
+      const distance=(noise(seed+523)*2-1)*(.51+.39*tier);
+      const x=distance*cos(direction), y=distance*sin(direction);
+      return point(lng+x/cos(lat*rad),lat+y);
+    });
+    return {center,streets,tier,phase:noise(i+314)*2*PI};
+  });
+
+  // Reuse the same soft halo for every city instead of blurring individual lights.
+  const halo=document.createElement('canvas');
+  halo.width=halo.height=64;
+  const glowCtx=halo.getContext('2d');
+  const falloff=glowCtx.createRadialGradient(32,32,0,32,32,32);
+  falloff.addColorStop(0,'#feffd4');
+  falloff.addColorStop(.12,'#e7ff91cf');
+  falloff.addColorStop(.35,'#c1ff4c54');
+  falloff.addColorStop(.68,'#a4fa4622');
+  falloff.addColorStop(1,'#9aff4400');
+  glowCtx.fillStyle=falloff;
+  glowCtx.fillRect(0,0,64,64);
+
+  function nightSide(radius,project,sx,syView,daylight) {
+    const scale=clamp(radius/305,.5,2.4);
+    const lamp=Math.max(.48,scale*.92);
+    const brightness=hover ? .62 : 1;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0,0,radius,0,2*PI);
+    ctx.clip();
+    ctx.globalCompositeOperation='screen';
+    for(const city of neighborhoods) {
+      const [x,y,z]=project(city.center);
+      if(z<=0 || Math.abs(x)>w/2+40 || Math.abs(y)>h/2+40) continue;
+      const darkness=-(x*sx+y*syView)/radius-daylight*z;
+      if(darkness<=-.05) continue;
+      const {tier,phase,streets}=city;
+      const night=clamp((darkness+.05)/.37,0,1);
+      const fade=night*night*(3-2*night)*Math.min(1,z*2.5);
+      const intensity=brightness*fade*(.92+.08*sin(clock*.85+phase));
+      const spread=(3.2+tier*2.85)*scale;
+      ctx.globalAlpha=intensity*(.14+.072*tier);
+      ctx.drawImage(halo,x-spread,y-spread,spread*2,spread*2);
+      ctx.globalAlpha=intensity*(.63+tier*.087);
+      ctx.fillStyle='#f6ffb7';
+      const core=Math.max(.85,(.98+tier*.24)*scale);
+      ctx.fillRect(x-core/2,y-core/2,core,core);
+      ctx.fillStyle='#d3ff72';
+      ctx.globalAlpha=intensity*.63;
+      for(const street of streets) {
+        const [u,v]=project(street);
+        ctx.fillRect(u-lamp/2,v-lamp/2,lamp,lamp);
+      }
+    }
+    ctx.restore();
+  }
 
   function earth(radius,cy,sy,cp,sp,project,trace) {
     // A moving light direction with a soft terminator across the dot map.
-    const sunAngle=.46+.32*sy+.14*sp;
+    const sunAngle=.34+.12*cy+.16*sp;
     const sx=-cos(sunAngle), syView=-sin(sunAngle);
-    const daylight=.24+.21*cy;
+    const daylight=-.31+.08*cy;
     const ocean=ctx.createRadialGradient(radius*sx*.67,radius*syView*.67,0,0,0,radius*1.15);
     ocean.addColorStop(0,'#244433');
     ocean.addColorStop(.66,'#10251e');
@@ -307,30 +357,28 @@ document.addEventListener('DOMContentLoaded', () => {
       if(facing<=0) continue;
       const u=x*cy-z*sy, v=depth*sp-y*cp;
       const incidence=u*sx+v*syView+daylight*facing;
-      ctx.globalAlpha=clamp(.26+.49*facing+.36*incidence,.19,1);
+      const sunlit=clamp((incidence+.18)/.42,0,1);
+      ctx.globalAlpha=(.33+.57*facing+.16*incidence)*(.48+.52*sunlit);
       ctx.fillRect(u*radius-size/2,v*radius-size/2,size,size);
     }
     ctx.globalAlpha=1;
-    const shadow=ctx.createLinearGradient(sx*radius,syView*radius,-sx*radius,-syView*radius);
-    shadow.addColorStop(.41,'#03090b00');
-    shadow.addColorStop(.68+daylight*.28,'#03090ba8');
-    shadow.addColorStop(1,'#03090bd6');
+    // Approximate the terminator with a circular arc through both poles of
+    // the light axis and the projected twilight point on the middle parallel.
+    const inset=-daylight/hypot(1,daylight);
+    const offset=(1-inset*inset)/(2*inset);
+    const cx=-sx*offset*radius, cyShadow=-syView*offset*radius;
+    const distance=(offset+inset)*radius;
+    const shadow=ctx.createRadialGradient(cx,cyShadow,distance-radius*.46,cx,cyShadow,distance+radius*.24);
+    shadow.addColorStop(0,'#0208119c');
+    shadow.addColorStop(.44,'#020b1196');
+    shadow.addColorStop(.68,'#06131760');
+    shadow.addColorStop(1,'#08170e00');
     circle(0,0,radius,shadow);
-    const dot=clamp(radius*.004,1,2.8);
-    ctx.fillStyle='#eeffc8';
-    for (const p of nightLights) {
-      const [x,y,z]=project(p);
-      if(z<=0) continue;
-      const shade=-(x*sx+y*syView)/radius-daylight*z;
-      if(shade<0) continue;
-      ctx.globalAlpha=Math.min(.94,shade*1.5);
-      ctx.fillRect(x,y,dot,dot);
-    }
-    ctx.globalAlpha=1;
+    nightSide(radius,project,sx,syView,daylight);
     const rim=ctx.createRadialGradient(0,0,radius*.85,0,0,radius);
     rim.addColorStop(0,'#88ef9000');rim.addColorStop(.85,'#88ef9015');rim.addColorStop(1,'#afff754d');
     const edge=ctx.createLinearGradient(sx*radius,syView*radius,-sx*radius,-syView*radius);
-    edge.addColorStop(0,'#efffc2');edge.addColorStop(.5,'#b5f67ecc');edge.addColorStop(1,'#8ebc7750');
+    edge.addColorStop(0,'#efffc2');edge.addColorStop(.5,'#b5f67ecc');edge.addColorStop(1,'#8cef9f9c');
     ctx.lineWidth=1.25;
     circle(0,0,radius,rim,edge);
   }
