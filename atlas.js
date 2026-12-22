@@ -166,21 +166,36 @@ document.addEventListener('DOMContentLoaded', () => {
   }));
   const clamp = (n,lo,hi)=>Math.min(hi,Math.max(lo,n));
   const angle = n => ((n+540)%360+360)%360-180;
-  let w=0,h=0,r=0, yaw=91, pitch=23, zoom=1, clock=0;
+  let w=0,h=0,r=0, yaw=100.5, pitch=13.75, zoom=1, clock=0;
   let hover=null, drag=null, flight=null, idleUntil=0, last=0, frame=0;
   let visible=false, paused=reduced.matches, light=false;
   let accent, muted, routeStart=0, framing=null;
-  let entering=!reduced.matches && !home.hidden;
+  const effects=createOrbitEffects(ctx);
+  const smooth=t=>{ t=clamp(t,0,1); return t*t*(3-2*t); };
+  let space=false, magnification=1;
+  let cursor=null, ripple=null, velocity=null;
+  let introStart=0, intro=1;
+  let entering=!reduced.matches && !home.hidden && (!location.hash || location.hash==='#home');
+  try {
+    if (sessionStorage.getItem('ps-atlas-intro')) entering=false;
+    if (entering) sessionStorage.setItem('ps-atlas-intro','1');
+  } catch { /* Session storage can be disabled. The animation still runs once per page. */ }
   function finishIntro(){
     if(!entering) return;
     entering=false;
-    yaw=100.50;pitch=13.75;zoom=1;
+    intro=1;
+    yaw=100.5; pitch=13.75; zoom=1;
     map.classList.remove('introducing');
   }
   if(entering) {
-    yaw=38; pitch=32; zoom=.78;
+    yaw=72; pitch=22; zoom=1.54; intro=0;
     map.classList.add('introducing');
   }
+  document.getElementById('skip-arrival').onclick=()=>{
+    finishIntro();
+    canvas.focus({preventScroll:true});
+    draw();
+  };
   map.addEventListener('pointermove',e=>{
     if(paused || reduced.matches || e.pointerType!=='mouse' || !w || !h) return;
     const box=canvas.getBoundingClientRect();
@@ -203,7 +218,8 @@ document.addEventListener('DOMContentLoaded', () => {
     canvas.height = Math.round(h*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
     map.style.setProperty('--screen',h+'px');
-    r=Math.min(h*.45,w*(compact.matches ? .445 : .233));
+    r=Math.min(h*.446,w*(space ? .43 : compact.matches ? .427 : .224));
+    cursor=null;
     draw();
   }
   function circle(x,y,size,fill,stroke) {
@@ -336,7 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.restore();
   }
 
-  function earth(radius,cy,sy,cp,sp,project,trace) {
+  function earth(radius,cy,sy,cp,sp,project,trace,dawn) {
     // A moving light direction with a soft terminator across the dot map.
     const sunAngle=.34+.12*cy+.16*sp;
     const sx=-cos(sunAngle), syView=-sin(sunAngle);
@@ -346,11 +362,17 @@ document.addEventListener('DOMContentLoaded', () => {
     ocean.addColorStop(.66,'#10251e');
     ocean.addColorStop(1,'#091411');
     circle(0,0,radius,ocean);
+    if(dawn<1) {
+      ctx.globalAlpha=1-dawn;
+      circle(0,0,radius,'#040a0c');
+    }
+    ctx.globalAlpha=.12+.88*dawn;
     ctx.beginPath();
     grid.forEach(trace);
     ctx.strokeStyle='#9cd99b38';ctx.stroke();
     ctx.fillStyle='#c8ff5a';
     const size=clamp(radius*.007,1.3,4.5);
+    const reach=Math.min(radius*.32,128);
     for(const [x,y,z] of land) {
       const depth=x*sy+z*cy;
       const facing=y*sp+depth*cp;
@@ -358,8 +380,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const u=x*cy-z*sy, v=depth*sp-y*cp;
       const incidence=u*sx+v*syView+daylight*facing;
       const sunlit=clamp((incidence+.18)/.42,0,1);
-      ctx.globalAlpha=(.33+.57*facing+.16*incidence)*(.48+.52*sunlit);
-      ctx.fillRect(u*radius-size/2,v*radius-size/2,size,size);
+      const dx=u*radius,dy=v*radius;
+      const boost=cursor ? Math.max(0,1-((dx-cursor.x)**2+(dy-cursor.y)**2)/(reach*reach)) : 0;
+      ctx.globalAlpha=Math.min(1,(.06+.94*dawn)*(.33+.57*facing+.16*incidence)*(.48+.52*sunlit)+boost*.58);
+      const side=size+boost*.85;
+      ctx.fillRect(dx-side/2,dy-side/2,side,side);
     }
     ctx.globalAlpha=1;
     // Approximate the terminator with a circular arc through both poles of
@@ -374,13 +399,16 @@ document.addEventListener('DOMContentLoaded', () => {
     shadow.addColorStop(.68,'#06131760');
     shadow.addColorStop(1,'#08170e00');
     circle(0,0,radius,shadow);
-    nightSide(radius,project,sx,syView,daylight);
+    nightSide(radius,project,sx,syView,daylight-1.65*(1-dawn));
+    effects.aurora(project,clock,sx,syView,daylight,radius,dawn*(hover ? .5 : 1));
+    ctx.globalAlpha=.12+.88*dawn;
     const rim=ctx.createRadialGradient(0,0,radius*.85,0,0,radius);
     rim.addColorStop(0,'#88ef9000');rim.addColorStop(.85,'#88ef9015');rim.addColorStop(1,'#afff754d');
     const edge=ctx.createLinearGradient(sx*radius,syView*radius,-sx*radius,-syView*radius);
     edge.addColorStop(0,'#efffc2');edge.addColorStop(.5,'#b5f67ecc');edge.addColorStop(1,'#8cef9f9c');
     ctx.lineWidth=1.25;
     circle(0,0,radius,rim,edge);
+    ctx.globalAlpha=1;
   }
 
   function scan(radius,x,y,project,phase) {
@@ -427,7 +455,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const x=u*cos(incline)-v*sin(incline), y=v*cos(incline)+u*sin(incline);
     const inFront=phase<PI;
     ctx.save();
-    ctx.globalAlpha=hover ? .32 : 1;
+    ctx.globalAlpha*=hover ? .32 : 1;
     ctx.beginPath();
     ctx.ellipse(0,0,a,b,incline,front?0:PI,front?PI:2*PI);
     ctx.strokeStyle=light?'#54841a88':front?'#dafaa456':'#c8ff5a45';
@@ -465,27 +493,38 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.restore();
   }
 
-  function routes(project,trace) {
+  // Stagger illustrative packets out of Bangkok. The selected route gets priority.
+  function routes(project,trace,reveal) {
     arcs.forEach((arc,i)=>{
-      const reverse=hover===cities[0] && i===0 && !flight;
+      const reverse=hover===cities[0] && !flight;
       const active=hover===cities[i+1] || reverse;
-      ctx.beginPath();
-      trace(arc);
-      ctx.lineWidth=active?1.6:1;
-      ctx.strokeStyle=active?'#c8ff5a':hover?'#edffdd38':'#edffdd88';
-      ctx.stroke();
-      if(!active) return;
-      const t=flight ? flight.progress : paused || reduced.matches ? .55 : Math.min(1,(clock-routeStart)%1.9/1.48);
+      const progress=clamp(reveal*1.4-i*.1,0,1);
+      if(!progress) return;
       ctx.save();
-      ctx.shadowColor='#c8ff5a';
-      ctx.shadowBlur=8;
-      for(let j=18;j>=0;j--){
-        const k=Math.round(t*100)-j;
-        if(k<0) continue;
-        const [x,y,z]=project(arc[reverse?100-k:k]);
-        if(z<=0) continue;
-        ctx.globalAlpha=1-j/19;
-        circle(x,y,j?2:3.4,j?'#c8ff5a':'#fff');
+      ctx.lineWidth=active?1.55:.95;
+      ctx.strokeStyle=active?'#c8ff5a':hover?'#edffdd30':'#e3ffd277';
+      ctx.beginPath();
+      trace(progress<1?arc.slice(0,1+Math.floor(progress*100)):arc);
+      ctx.stroke();
+      if(progress===1 && (!hover || active) && (!paused || flight) && !reduced.matches){
+        const t=flight ? flight.progress : active
+          ? Math.min(1,(clock-routeStart)%1.9/1.48)
+          : (clock/(2.9+i*.41)+i*.37)%1;
+        const tail=active?15:7;
+        for(let j=tail;j>=0;j--){
+          const index=t*100-j;
+          if(index<0) continue;
+          const k=reverse?100-index:index;
+          const a=Math.floor(k),b=Math.min(100,a+1);
+          const [x,y,z]=project(arc[a].map((v,n)=>v+(arc[b][n]-v)*(k-a)));
+          if(z<=0) continue;
+          ctx.globalAlpha=(1-j/(tail+1))*(active?1:.86);
+          if(!j) {
+            const size=active?13:7;
+            ctx.drawImage(halo,x-size,y-size,size*2,size*2);
+          }
+          circle(x,y,j?(active?1.8:.94):(active?3.1:1.75),j?'#c8ff5a':'#fff');
+        }
       }
       ctx.restore();
     });
@@ -493,7 +532,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function draw() {
     if (!w || !h || home.hidden || atlas.hidden) return;
-    const radius=r*zoom;
+    const radius=r*zoom*magnification;
     const cy=cos(yaw*rad), sy=sin(yaw*rad), cp=cos(pitch*rad), sp=sin(pitch*rad);
     const project = ([x,y,z])=>{
       const depth=x*sy+z*cy;
@@ -513,25 +552,33 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.clearRect(0,0,w,h);
     ctx.save();
     ctx.translate(w/2,h/2);
+    const daylight=smooth((intro-.12)/.56);
+    const instruments=smooth((intro-.46)/.36);
+    const reveal=smooth((intro-.51)/.4);
+    const expanded=space || !!cursor || hover || drag;
     sky(radius);
-    orbit(radius,false,project);
-    // Fine azimuth ticks outside the limb.
-    ctx.globalAlpha=.4;
-    ctx.strokeStyle=muted;
-    ctx.lineWidth=.8;
-    ctx.beginPath();
-    for(let i=0;i<180;i++){
-      const a=i*PI/90, length=i%15===0?10:i%5===0?5:2;
-      ctx.moveTo(radius*1.046*cos(a),radius*1.046*sin(a));
-      ctx.lineTo((radius*1.046+length)*cos(a),(radius*1.046+length)*sin(a));
+    if(instruments>0) {
+      ctx.save();
+      ctx.globalAlpha=instruments;
+      orbit(radius,false,project);
+      effects.dial(radius,yaw,accent,muted,expanded,instruments*(flight ? .28 : 1));
+      ctx.restore();
     }
-    ctx.stroke();
-    ctx.globalAlpha=1;
-    earth(radius,cy,sy,cp,sp,project,trace);
-    orbit(radius,true,project);
-    routes(project,trace);
+    earth(radius,cy,sy,cp,sp,project,trace,daylight);
+    const sunAngle=3.76+.19*pointer.y+.09*pointer.x+.075*cy;
+    const sunrise=smooth((intro-.11)/.34);
+    const strength=sunrise*(.84+.6*(1-smooth((intro-.54)/.36)));
+    effects.sunrise(radius,sunAngle,strength*(hover ? .5 : 1),light);
+    if (instruments>0) {
+      ctx.globalAlpha=instruments;
+      orbit(radius,true,project);
+      ctx.globalAlpha=1;
+    }
+    if(!entering) effects.surface(radius,cursor,ripple,clock,grid,trace);
+    routes(project,trace,reveal);
+    ctx.globalAlpha=instruments;
     ctx.lineWidth=1;
-    if(hover && !flight) connectCity(radius,project);
+    if(hover && !flight && !space) connectCity(radius,project);
     const labels=[];
     for(const city of cities){
       const [x,y,z]=project(city.vector);
@@ -539,6 +586,15 @@ document.addEventListener('DOMContentLoaded', () => {
       city.label=null;
       if(!city.visible) continue;
       const active=city===hover;
+      if(active && !flight) {
+        ctx.lineWidth=1.45;
+        ctx.strokeStyle='#c8ff5a';
+        for(let i=0;i<4;i++) {
+          const start=i*PI/2+clock*.32;
+          ctx.beginPath();ctx.arc(x,y,20,start,start+.63);ctx.stroke();
+        }
+        ctx.lineWidth=1;
+      }
       const color=active?'#c8ff5a':'#fff';
       circle(x,y,(active?14:9)+1.6*sin(clock*3),'#101710a6',color);
       circle(x,y,active?6:4,color,'#101710');
@@ -577,6 +633,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if(flight || hover===city) return;
     hover?.link.classList.remove('active');
     hover=city;
+    if(city) { velocity=null; cursor=null; }
     routeStart=clock;
     preview(city);
     framing=null;
@@ -592,18 +649,23 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function cancelFlight() {
     if(!flight) return;
+    ripple=null;
     zoom=1;
     flight=null;
     map.classList.remove('flying');
     highlight(null);
   }
+  function arrive(city) {
+    city.target.click();
+    if(space) spaceMode(false,false);
+    cancelFlight();
+  }
   function fly(city) {
     if(flight) return;
-    entering=false;
-    map.classList.remove('introducing');
-    if(reduced.matches) { city.target.click(); return; }
+    finishIntro();
+    if(reduced.matches) { arrive(city); return; }
     const bounds=canvas.getBoundingClientRect();
-    if (bounds.top < 65 || bounds.bottom > innerHeight) canvas.scrollIntoView({block:'center',behavior:'instant'});
+    if (!space && (bounds.top < 65 || bounds.bottom > innerHeight)) canvas.scrollIntoView({block:'center',behavior:'instant'});
     highlight(city);
     departure(city);
     flight={city,start:performance.now(),from:yaw,lat:pitch,turn:angle(city.lng-yaw),progress:0};
@@ -626,20 +688,26 @@ document.addEventListener('DOMContentLoaded', () => {
         pitch=lat+(city.lat-lat)*ease;
         zoom=1+2.5*progress**4;
         if(progress===1) {
-          city.target.click();
-          cancelFlight();
+          arrive(city);
           return;
         }
       } else {
         pointer.x+=(pointer.tx-pointer.x)*.12;
         pointer.y+=(pointer.ty-pointer.y)*.12;
         if(entering) {
-          const t=Math.min(clock/1.55,1);
-          const ease=1-(1-t)**3;
-          yaw=38+62.5*ease;
-          pitch=32-18.25*ease;
-          zoom=.78+.22*ease;
-          if(t===1) finishIntro();
+          if(!introStart) introStart=now;
+          intro=clamp((now-introStart)/1800,0,1);
+          const turn=smooth(intro/.8);
+          yaw=72+28.5*turn;
+          pitch=22-8.25*turn;
+          zoom=1+.54*(1-smooth((intro-.09)/.69));
+          if(intro===1) finishIntro();
+        } else if(velocity && !drag && !hover) {
+          yaw=angle(yaw+velocity.x*dt);
+          pitch=clamp(pitch+velocity.y*dt,-78,78);
+          const friction=Math.exp(-5.4*dt);
+          velocity.x*=friction; velocity.y*=friction;
+          if(hypot(velocity.x,velocity.y)<.45) velocity=null;
         } else if(framing && !drag) {
           const t=clamp((clock-routeStart-.2)/.94,0,1);
           const ease=t*t*(3-2*t);
@@ -648,6 +716,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if(t===1) framing=null;
         } else if(!drag && !hover && now>idleUntil) yaw=angle(yaw+dt*1.65);
         clock+=dt;
+        if(ripple && clock-ripple.start>.82) ripple=null;
       }
       draw();
     }
@@ -656,7 +725,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function sync() {
     cancelAnimationFrame(frame);
     const shown=!home.hidden&&!atlas.hidden&&!document.hidden&&!document.querySelector('dialog[open]');
-    if(!shown || paused) { finishIntro(); framing=null; }
+    if(home.hidden && space) spaceMode(false,false);
+    if(!shown || paused) { finishIntro(); framing=null; velocity=null; ripple=null; cursor=null; }
     if(!shown) {cancelFlight(); drag=null; highlight(null);}
     if (shown && visible && paused) draw();
     pause.textContent=paused?'▶':'Ⅱ';
@@ -677,20 +747,96 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     return nearest;
   }
+  // Use the native fullscreen API where available, with an in-page fallback.
+  const toggle=document.getElementById('space-toggle');
+  const plus=document.getElementById('atlas-plus');
+  const minus=document.getElementById('atlas-minus');
+  const contacts=new Map();
+  let pinch=null;
+  function zoomTo(value) {
+    magnification=clamp(value,.75,3.5);
+    minus.disabled=magnification<=.75;
+    plus.disabled=magnification>=3.5;
+    cursor=null;
+    ripple=null;
+    draw();
+  }
+  function spaceMode(open,restoreFocus=true) {
+    if(space===open || (open && flight)) return;
+    finishIntro();
+    cancelFlight();
+    highlight(null);
+    space=open;
+    velocity=drag=pinch=null;
+    contacts.clear();
+    atlas.classList.toggle('space',open);
+    toggle.setAttribute('aria-pressed',String(open));
+    toggle.setAttribute('aria-label',open?'Exit Space Mode':'Enter Space Mode');
+    toggle.title=open?'Exit Space Mode (Esc)':'Space Mode (G)';
+    if(open) {
+      if(document.fullscreenEnabled && !document.fullscreenElement) {
+        atlas.requestFullscreen().then(()=>{
+          if(!space && document.fullscreenElement===atlas) document.exitFullscreen();
+        }).catch(()=>{}); // The same controls work in the viewport fallback.
+      }
+      canvas.focus({preventScroll:true});
+    } else {
+      if(document.fullscreenElement===atlas) document.exitFullscreen().catch(()=>{});
+      if(restoreFocus && !home.hidden) toggle.focus({preventScroll:true});
+    }
+    resize();
+    zoomTo(1);
+    sync();
+  }
+  toggle.onclick=()=>spaceMode(!space);
+  document.addEventListener('fullscreenchange',()=>{
+    if(space && document.fullscreenElement!==atlas) spaceMode(false);
+  });
+  plus.onclick=()=>zoomTo(magnification*1.25);
+  minus.onclick=()=>zoomTo(magnification/1.25);
+  canvas.addEventListener('wheel',e=>{
+    if(!space || flight || e.ctrlKey) return;
+    e.preventDefault();
+    zoomTo(magnification*Math.exp(-clamp(e.deltaY*(e.deltaMode?16:1),-180,180)*.002));
+  },{passive:false});
+  function distance() {
+    const [a,b]=contacts.values();
+    return hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+  }
+  function localPosition(event) {
+    const rect=canvas.getBoundingClientRect();
+    const x=event.clientX-rect.left-w/2,y=event.clientY-rect.top-h/2;
+    return hypot(x,y)<=r*magnification ? {x,y} : null;
+  }
   canvas.onpointerdown=e=>{
-    if(flight || e.button!==0 || drag) return;
-    entering=false;
-    map.classList.remove('introducing');
-    zoom=1;
-    if(e.pointerType==='touch') highlight(hit(e.clientX,e.clientY));
+    if(flight || e.button!==0) return;
+    finishIntro();
+    velocity=null;
     canvas.setPointerCapture(e.pointerId);
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,moved:false};
+    if(space && e.pointerType==='touch') {
+      contacts.set(e.pointerId,e);
+      if(contacts.size>=2) {
+        highlight(null);
+        drag=null;
+        pinch={start:Math.max(1,distance()),zoom:magnification};
+        return;
+      }
+    }
+    if(drag) return;
+    if(e.pointerType==='touch') highlight(hit(e.clientX,e.clientY));
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,moved:false};
   };
   canvas.onpointermove=e=>{
     if(flight) return;
+    if(contacts.has(e.pointerId)) contacts.set(e.pointerId,e);
+    if(pinch) {
+      if(contacts.size>=2) zoomTo(pinch.zoom*distance()/pinch.start);
+      return;
+    }
     if(!drag){
       const city=hit(e.clientX,e.clientY);
       canvas.style.cursor=city?'pointer':'';
+      cursor=!paused && !reduced.matches && !city && e.pointerType==='mouse' ? localPosition(e) : null;
       highlight(city);
       return;
     }
@@ -698,25 +844,47 @@ document.addEventListener('DOMContentLoaded', () => {
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(!drag.moved && hypot(dx,dy)<5) return;
     drag.moved=true;
+    cursor=null;
     highlight(null);
-    yaw=angle(drag.yaw-dx*65/r);
-    pitch=clamp(drag.pitch+dy*65/r,-78,78);
+    const sensitivity=65/(r*magnification);
+    const dt=Math.max(12,e.timeStamp-drag.time)/1000;
+    yaw=angle(yaw-dx*sensitivity);
+    pitch=clamp(pitch+dy*sensitivity,-78,78);
+    drag.vx=clamp(-dx*sensitivity/dt,-175,175);
+    drag.vy=clamp(dy*sensitivity/dt,-110,110);
+    drag.time=e.timeStamp;
+    drag.x=e.clientX; drag.y=e.clientY;
     idleUntil=performance.now()+2500;
-    draw();
+    if(paused) draw();
   };
+  function release(e) {
+    contacts.delete(e.pointerId);
+    if(!contacts.size) pinch=null;
+    if(drag?.id===e.pointerId) drag=null;
+  }
   canvas.onpointerup=e=>{
-    if(drag?.id!==e.pointerId) return;
-    const city=!drag.moved&&hit(e.clientX,e.clientY);
-    drag=null;
-    if(city) fly(city);
+    if(drag?.id===e.pointerId){
+      const moving=drag.moved;
+      if(moving && !paused && !reduced.matches && e.timeStamp-drag.time<90) {
+        velocity={x:drag.vx,y:drag.vy};
+      }
+      if(!moving) {
+        const city=hit(e.clientX,e.clientY);
+        const pos=localPosition(e);
+        if(pos && !paused && !reduced.matches) ripple={...pos,start:clock};
+        if(city) fly(city);
+      }
+    }
+    release(e);
   };
-  canvas.onpointercancel=()=>highlight(null);
-  canvas.onlostpointercapture=()=>{drag=null;};
-  canvas.onpointerleave=()=>highlight(null);
+  canvas.onpointercancel=e=>{ release(e); highlight(null); };
+  canvas.onlostpointercapture=release;
+  canvas.onpointerleave=()=>{cursor=null;highlight(null);};
   canvas.onkeydown=e=>{
     const step={ArrowRight:12,ArrowLeft:-12,ArrowUp:10,ArrowDown:-10}[e.key];
     if(!step || flight) return;
     finishIntro();
+    velocity=null;
     e.preventDefault();
     if(Math.abs(step)===12) yaw=angle(yaw+step);
     else pitch=clamp(pitch+step,-78,78);
@@ -727,17 +895,36 @@ document.addEventListener('DOMContentLoaded', () => {
     cancelFlight();
     finishIntro();
     yaw=100.50;pitch=13.75;zoom=1;
+    velocity=null;
     highlight(null);
-    draw();
+    zoomTo(1);
     sync();
   }
   document.getElementById('atlas-reset').onclick=reset;
   pause.onclick=()=>{paused=!paused;sync();};
   reduced.addEventListener('change',()=>{paused=reduced.matches;cancelFlight();sync();});
   document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape') return;
-    if(flight){cancelFlight();sync();}
-    else if(hover) highlight(null);
+    if(e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing ||
+        home.hidden || atlas.hidden || document.querySelector('dialog[open]') ||
+        e.target.isContentEditable || e.target.matches('textarea,input,select')) return;
+    if(e.key.toLowerCase()==='g' && !e.repeat) {
+      e.preventDefault();
+      spaceMode(!space);
+    } else if(e.key==='Escape'){
+      if(flight){cancelFlight();sync();}
+      else if(space) spaceMode(false);
+      else if(entering){finishIntro();draw();}
+      else if(hover) highlight(null);
+    } else if(space && !flight) {
+      if(/^[1-6]$/.test(e.key)) fly(cities[Number(e.key)-1]);
+      else if(e.key==='+' || e.key==='=') plus.click();
+      else if(e.key==='-') minus.click();
+      else if(e.key==='0') reset();
+      else if(e.key==='Tab' && document.fullscreenElement!==atlas) {
+        if(e.shiftKey && document.activeElement===canvas) {e.preventDefault();toggle.focus();}
+        else if(!e.shiftKey && document.activeElement===toggle) {e.preventDefault();canvas.focus();}
+      }
+    }
   });
   function setView(globe) {
     atlas.hidden=!globe;
