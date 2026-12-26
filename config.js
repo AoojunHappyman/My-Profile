@@ -96,50 +96,61 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
   const curtain = document.createElement('div');
   curtain.className = 'page-curtain';
   curtain.setAttribute('aria-hidden','true');
-  curtain.innerHTML = '<div><small></small><strong></strong></div>';
+  curtain.innerHTML = '<div><small></small><div class="route-mask"><strong></strong></div><i></i><span></span></div>';
   document.body.append(curtain);
-  let sweep;
-  let entrances = [];
-  function stopMotion() {
-    sweep?.cancel();
-    entrances.forEach(animation => animation.cancel());
-    entrances = [];
-  }
-  reduced.addEventListener('change', stopMotion);
-  function transition(page,n) {
-    stopMotion();
-    if (reduced.matches || !page.animate || document.hidden) return;
-    // A globe flight already covers navigation. Crossfade straight into the page.
-    if (document.querySelector('.atlas-map.flying')) {
-      entrances.push(page.animate([{ opacity:.24 }, { opacity:1 }], {duration:210, easing:'ease-out'}));
-      return;
-    }
-    curtain.querySelector('small').textContent = 'PS.   /   ' + (n ? String(n).padStart(2,'0') + ' — ' + String(pages.length-1).padStart(2,'0') : 'INDEX');
-    curtain.querySelector('strong').textContent = n ? names[n] : 'Portfolio';
-    const ease = 'cubic-bezier(.65,0,.2,1)';
-    sweep = curtain.animate([
-      {clipPath:'inset(100% 0 0)', easing:ease},
-      {clipPath:'inset(0)', offset:.32},
-      {clipPath:'inset(0)', offset:.57, easing:ease},
-      {clipPath:'inset(0 0 100%)'}
-    ], {duration:720});
-    entrances.push(curtain.firstChild.animate([
-      {transform:'translateY(38px)',opacity:0},
-      {transform:'translateY(0)',opacity:1,offset:.44},
-      {transform:'translateY(-12px)',opacity:1}
-    ],{duration:590,easing:'ease-out'}));
-    for (const [i,child] of [...page.children].entries()) {
-      entrances.push(child.animate([
-        {opacity:0,transform:'translateY(22px)'}, {opacity:1,transform:'translateY(0)'}
-      ],{duration:360,delay:445+Math.min(i,3)*50,fill:'backwards',easing:'cubic-bezier(.2,.75,.25,1)'}));
-    }
-  }
+  const heading = curtain.querySelector('strong');
+  const rail = curtain.querySelector('i');
+  const motion = [];
+  let pending;
   let current;
-  function render(initial = false) {
+  function stopMotion() {
+    cancelAnimationFrame(pending);
+    for (const animation of motion.splice(0)) animation.cancel();
+  }
+  reduced.addEventListener('change', () => render(true));
+  function transition(page,n,cover,commit) {
+    const marker = document.querySelector('.atlas-map nav a[href="#'+page.id+'"]');
+    const city = marker?.querySelector('small').textContent;
+    curtain.querySelector('small').textContent = city || (n ? '0'+n+' / PS.' : '00 / WORLD INDEX');
+    curtain.querySelector('span').textContent = marker?.querySelector('span').textContent || 'PATTANACHAI SAWETBUNCHOED';
+    heading.textContent = n ? names[n] : 'Portfolio';
+    const ease = 'cubic-bezier(.65,0,.2,1)';
+    const duration = cover ? 780 : 540;
+    const delay = cover ? 165 : 0;
+    motion.push(curtain.animate([
+      {clipPath:cover?'inset(100% 0 0)':'inset(0)', easing:ease},
+      {clipPath:'inset(0)', offset:.22},
+      {clipPath:'inset(0)', offset:.66, easing:ease},
+      {clipPath:'inset(0 0 100% 0)'}
+    ],{duration}));
+    motion.push(heading.animate([
+      {transform:'translateY(105%)'},
+      {transform:'translateY(0)'}
+    ],{delay,duration:265,fill:'backwards',easing:'cubic-bezier(.16,.8,.25,1)'}));
+    motion.push(rail.animate([
+      {transform:'scaleX(0)'},{transform:'scaleX(1)'}
+    ],{delay,duration:duration-delay-90,fill:'backwards',easing:ease}));
+    // Keep the outgoing page visible until the curtain covers it.
+    const sweep = motion[0];
+    function reveal() {
+      if (cover && sweep.currentTime < delay && sweep.playState === 'running')
+        pending = requestAnimationFrame(reveal);
+      else commit();
+    }
+    reveal();
+  }
+  function render(initial = false, cover = false) {
     const target = document.getElementById(location.hash.slice(1));
-    if (target === main && current) return;
     const page = target?.closest('main > section') || pages[0];
     const n = pages.indexOf(page);
+    stopMotion();
+    if (target === main && current) return;
+    const commit = () => showPage(page,n,target,initial);
+    if (initial || page===current || reduced.matches || !page.animate || document.hidden) commit();
+    else transition(page,n,cover,commit);
+  }
+  function showPage(page,n,target,initial) {
+    document.body.dataset.route = page.id;
     pages.forEach(item => item.hidden = item !== page);
     index.hidden = n !== 0;
     bar.hidden = n === 0;
@@ -151,7 +162,6 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
       if (link.hash === '#' + page.id) link.setAttribute('aria-current','location');
       else link.removeAttribute('aria-current');
     }
-    if (!initial && current !== page) transition(page,n);
     current = page;
     document.getElementById('to-top').href = '#' + page.id;
     const anchor = (target === index && !index.closest('[hidden]')) || target?.matches('[data-project-carousel], #education') ? target : null;
@@ -165,14 +175,14 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
   }
   history.scrollRestoration = 'manual';
   main.classList.add('paged');
-  window.addEventListener('hashchange', () => render());
+  window.addEventListener('hashchange', () => render(false,true));
   document.addEventListener('click', e => {
     const link = e.target.closest('a[href^="#"]');
     if (!link || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.hash === '#main') return;
     if (!document.getElementById(link.hash.slice(1))) return;
     e.preventDefault();
     if (location.hash !== link.hash) history.pushState(null,'',link.hash);
-    render();
+    render(false,e.isTrusted);
   });
   render(true);
 });
