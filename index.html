@@ -28,9 +28,9 @@
 <link rel="stylesheet" href="universe.css?v=tokyo1">
 <script src="about.js?v=bkk-id1" defer></script>
 <script src="journey.js?v=syd2" defer></script>
-<link rel="stylesheet" href="activity.css?v=gallery1">
+<link rel="stylesheet" href="activity.css?v=min1">
 <script src="activity.js?v=gallery1" defer></script>
-<script src="certificate.js?v=gallery1" defer></script>
+<script src="certificate.js?v=min1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -533,16 +533,21 @@
     </svg>
   </div>
   <div class="cert-controls" hidden>
-    <div role="group" aria-label="Filter certificates by topic or provider"></div>
+    <div role="group" aria-label="Filter certificates by topic"></div>
     <span role="status"></span>
-    <label class="cert-search">
+    <label class="cert-issuer">
+      <span>Issuer</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+      <select aria-label="Issuer"><option value="">All issuers</option></select>
+    </label>
+    <label class="cert-search" title="Search certificates (/)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input type="search" placeholder="Search courses, skills, issuers" aria-label="Search certificates, skills and issuers" aria-keyshortcuts="/" aria-controls="cert-results">
       <kbd>/</kbd>
     </label>
     <div class="cert-views" role="group" aria-label="Certificate view">
-      <button type="button" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg>Grid</button>
-      <button type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6v8M9 4h10M9 16h10"/><circle cx="4" cy="4" r="2"/><circle cx="4" cy="16" r="2"/></svg>Timeline</button>
+      <button type="button" aria-pressed="true" aria-label="Grid" data-tip="Grid"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg></button>
+      <button type="button" aria-pressed="false" aria-label="Timeline" data-tip="Timeline"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6v8M9 4h10M9 16h10"/><circle cx="4" cy="4" r="2"/><circle cx="4" cy="16" r="2"/></svg></button>
     </div>
   </div>
   <div class="cert-empty" hidden>No matching certificates. <button type="button">Clear filters</button></div>

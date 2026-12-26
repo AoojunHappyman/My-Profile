@@ -17,6 +17,15 @@
   sizeHint();
   const empty = section.querySelector('.cert-empty');
   const cards = [...grid.querySelectorAll('.certificate-card')];
+  const issuer = controls.querySelector('select');
+  for (const name of new Set(cards.map(card => card.dataset.filter.split(' ')[1]).sort()))
+    issuer.add(new Option(name,name));
+  issuer.onchange = () => update(true);
+  function underline() {
+    const active = topics.querySelector('[aria-pressed=true]');
+    topics.style.setProperty('--left',active.offsetLeft+'px');
+    topics.style.setProperty('--width',active.offsetWidth+'px');
+  }
   const dates = new Map(cards.map(card => [card,card.querySelector('time').dateTime]));
   const chronological = [...cards].sort((a,b)=>dates.get(b).localeCompare(dates.get(a)));
   const terms = new Map();
@@ -51,7 +60,7 @@
     const words = search.value.toLowerCase().trim().split(/\s+/);
     let count=0, month='';
     for (const card of timeline ? chronological : cards) {
-      card.hidden = !matches(card,filter) || !words.every(word=>terms.get(card).includes(word));
+      card.hidden = !matches(card,filter) || (issuer.value && !matches(card,issuer.value)) || !words.every(word=>terms.get(card).includes(word));
       if (card.hidden) continue;
       const date = dates.get(card).slice(0,7);
       card.classList.toggle('month-start',timeline && month!==date);
@@ -63,14 +72,16 @@
       count++;
     }
     for (const button of topics.children) button.setAttribute('aria-pressed',button.textContent===filter);
-    controls.querySelector('[role=status]').textContent = count+' / '+cards.length;
+    underline();
+    issuer.parentElement.querySelector('span').textContent = issuer.value || 'Issuer';
+    issuer.parentElement.classList.toggle('selected',!!issuer.value);
+    controls.querySelector('[role=status]').textContent = count+' matching certificates';
     empty.hidden = count!==0;
   }
-  for (const name of ['All','Data','AI','Networking','Cisco','IBM','Databricks']) {
+  for (const name of ['All','Data','AI','Networking']) {
     const button=document.createElement('button');
     button.type='button';
     button.textContent=name;
-    button.dataset.count=String(cards.filter(card=>matches(card,name)).length).padStart(2,'0');
     button.onclick=()=>{ filter=name; update(true); };
     topics.append(button);
   }
@@ -86,8 +97,9 @@
   empty.querySelector('button').onclick=()=>{
     search.value='';
     filter='All';
+    issuer.value='';
     update();
-    search.focus();
+    topics.firstElementChild.focus();
   };
   document.addEventListener('keydown',e=>{
     if (e.key!=='/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented ||
@@ -99,6 +111,17 @@
   });
   update();
   controls.hidden=false;
+  const resize = new ResizeObserver(underline);
+  for (const button of topics.children) resize.observe(button);
+  resize.observe(topics);
+  search.onkeydown = event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      search.value='';
+      update();
+      search.blur();
+    }
+  };
 
   let timer;
   const entrance = new IntersectionObserver(entries => {
