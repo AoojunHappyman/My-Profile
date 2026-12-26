@@ -1,0 +1,55 @@
+#certificates .certificate-card[hidden] { display:none; }
+.cert-controls:not([hidden]), #git-activity header, .activity-line {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+}
+.cert-controls:not([hidden]) {
+  border-block:1px solid var(--line); padding:10px 0; margin:0 0 22px;
+}
+.cert-controls [role=group] { display:flex; gap:5px; flex-wrap:wrap; }
+.cert-controls button {
+  display:flex; align-items:center; gap:8px; min-height:40px; padding:0 12px;
+  background:none; border:1px solid transparent; color:var(--text); font:600 14px Inter,sans-serif;
+}
+.cert-controls button::after { content:attr(data-count); font:12px Consolas,monospace; opacity:.76; }
+.cert-controls button:hover { border-color:var(--accent); }
+.cert-controls button[aria-pressed=true] { color:var(--on-highlight); background:var(--highlight); }
+.cert-controls button:nth-child(5) { margin-left:16px; }
+.cert-controls [role=status], #git-activity { font:13px/1.5 Consolas,monospace; color:var(--muted); }
+#git-activity { margin-top:clamp(36px,5vw,76px); border-top:1px solid var(--line); padding-top:26px; }
+#git-activity header { position:static; border:0; background:none; margin-bottom:20px; }
+#git-activity h3 { margin:0; font:800 clamp(24px,2.3vw,36px)/1.1 Inter,sans-serif; color:var(--text); letter-spacing:-.05em; }
+#git-activity a { color:var(--accent); overflow-wrap:anywhere; }
+#git-activity a:hover { text-decoration:underline; }
+.activity-body:not([hidden]) {
+  display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:clamp(24px,4vw,64px);
+  align-items:center; padding:clamp(16px,2.4vw,36px); border:1px solid var(--line); background:var(--surface);
+}
+#git-activity p { margin:0; font:inherit; color:inherit; }
+#git-activity strong { color:var(--text); }
+.git-meta { display:grid; gap:16px; }
+#repo-count { font:800 30px Inter,sans-serif; vertical-align:middle; }
+#commit-map { display:grid; grid-template:repeat(7,1fr)/repeat(26,1fr); grid-auto-flow:column; gap:clamp(2px,.3vw,5px); margin:15px 0; }
+#commit-map i,.map-key i { background:var(--line); aspect-ratio:1; border-radius:1px; }
+#commit-map i:hover { outline:1px solid var(--text); }
+.map-key { display:flex; align-items:center; gap:4px; }
+.map-key i { width:11px; }
+#commit-map [data-level="1"],.map-key i:nth-child(2) { background:color-mix(in srgb,var(--accent) 22%,var(--line)); }
+#commit-map [data-level="2"],.map-key i:nth-child(3) { background:color-mix(in srgb,var(--accent) 45%,var(--line)); }
+#commit-map [data-level="3"],.map-key i:nth-child(4) { background:color-mix(in srgb,var(--accent) 72%,var(--line)); }
+#commit-map [data-level="4"],.map-key i:last-child { background:var(--accent); }
+@media(max-width:960px) {
+  .cert-controls [role=status] { position:absolute; clip-path:inset(50%); }
+  .cert-controls button { padding:0 8px; font-size:13px; gap:5px; }
+  .cert-controls button:nth-child(5) { margin-left:0; }
+  .activity-body:not([hidden]) { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:760px) {
+  .cert-controls [role=group] { display:grid; width:100%; grid-template-columns:auto auto auto 1fr; }
+  .cert-controls button { justify-content:center; padding:0 4px; }
+  .cert-controls button:nth-child(5) { grid-column:1/3; }
+  .cert-controls button::after { font-size:10px; }
+  .activity-line { gap:6px; font-size:12px; }
+}
+@media(max-width:365px) {
+  .cert-controls button::after { display:none; }
+}

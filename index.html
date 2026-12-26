@@ -28,6 +28,8 @@
 <link rel="stylesheet" href="universe.css?v=tokyo1">
 <script src="about.js?v=bkk-id1" defer></script>
 <script src="journey.js?v=syd2" defer></script>
+<link rel="stylesheet" href="activity.css?v=1">
+<script src="activity.js?v=1" defer></script>
 <script src="certificate.js?v=agent1" defer></script>
 </head>
 <body>
@@ -337,6 +339,21 @@
 <div class="project-carousel-controls" hidden><button aria-label="Previous project" class="project-prev" type="button" aria-controls="team-project-track">←</button><div class="slide-status"><span class="project-carousel-counter" role="status" aria-live="polite" aria-atomic="true"></span><div class="slide-steps" aria-hidden="true"></div></div><button aria-label="Next project" class="project-next" type="button" aria-controls="team-project-track">→</button></div>
 </div>
 </div>
+<aside id="git-activity" aria-label="GitHub activity">
+  <header><h3>GitHub Activity</h3><a href="https://github.com/AoojunHappyman" target="_blank" rel="noopener noreferrer">@AoojunHappyman ↗</a></header>
+  <div class="activity-body" hidden>
+    <div>
+      <p class="activity-line"><strong id="commit-count"></strong><span id="commit-date"></span></p>
+      <div id="commit-map" role="img"></div>
+      <div class="activity-line"><span id="activity-date"></span><span class="map-key">Less <i></i><i></i><i></i><i></i><i></i> More</span></div>
+    </div>
+    <div class="git-meta">
+      <p><strong id="repo-count"></strong> public repositories</p>
+      <p id="repo-languages"></p>
+      <a id="latest-commit" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+  </div>
+</aside>
 </section>
 <section id="skills" class="section wrap"><div class="section-heading"><div><p class="eyebrow"><span class="section-number" aria-hidden="true">03/</span> TECHNICAL TOOLKIT<span class="section-label-th" lang="th">ทักษะและเครื่องมือ</span></p><h2>The tools behind the work.</h2></div><p>A foundation in programming,<br class="desktop"> web development, and databases.</p></div>
 <div class="skills-grid">
@@ -515,8 +532,12 @@
       </g>
     </svg>
   </div>
+  <div class="cert-controls" hidden>
+    <div role="group" aria-label="Filter certificates by topic or provider"></div>
+    <span role="status"></span>
+  </div>
   <div class="certificate-grid">
-    <article class="certificate-card" data-preview="data-science-python-preview.png">
+    <article class="certificate-card" data-filter="Data Cisco" data-preview="data-science-python-preview.png">
       <div class="badge-stage">
         <div class="badge-orbits" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="badge-base" aria-hidden="true"></div>
@@ -567,7 +588,7 @@
         </details>
       </div>
     </article>
-    <article class="certificate-card" data-preview="ibm-ai-vision-preview.png">
+    <article class="certificate-card" data-filter="AI IBM" data-preview="ibm-ai-vision-preview.png">
       <div class="badge-stage">
         <div class="badge-orbits" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="badge-base" aria-hidden="true"></div>
@@ -618,7 +639,7 @@
         </details>
       </div>
     </article>
-    <article class="certificate-card" data-preview="databricks-fundamentals-preview.png">
+    <article class="certificate-card" data-filter="Data Databricks" data-preview="databricks-fundamentals-preview.png">
       <div class="badge-stage">
         <div class="badge-orbits" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="badge-base" aria-hidden="true"></div>
@@ -666,7 +687,7 @@
         </details>
       </div>
     </article>
-    <article class="certificate-card" data-preview="databricks-agent-preview.png">
+    <article class="certificate-card" data-filter="AI Databricks" data-preview="databricks-agent-preview.png">
       <div class="badge-stage">
         <div class="badge-orbits" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="badge-base" aria-hidden="true"></div>
@@ -718,7 +739,7 @@
         </details>
       </div>
     </article>
-    <article class="certificate-card" data-preview="data-literacy-certificate-preview.png">
+    <article class="certificate-card" data-filter="Data IBM" data-preview="data-literacy-certificate-preview.png">
       <div class="badge-stage">
         <div class="badge-orbits" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="badge-base" aria-hidden="true"></div>
@@ -769,7 +790,7 @@
         </details>
       </div>
     </article>
-    <article class="certificate-card" data-preview="data-analytics-certificate-preview.png">
+    <article class="certificate-card" data-filter="Data Cisco" data-preview="data-analytics-certificate-preview.png">
       <div class="badge-stage">
         <div class="badge-orbits" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="badge-base" aria-hidden="true"></div>
@@ -821,7 +842,7 @@
         </details>
       </div>
     </article>
-    <article class="certificate-card" data-preview="ccna-certificate-preview.png">
+    <article class="certificate-card" data-filter="Networking Cisco" data-preview="ccna-certificate-preview.png">
       <div class="badge-stage">
         <div class="badge-orbits" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="badge-base" aria-hidden="true"></div>
