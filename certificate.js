@@ -4,16 +4,115 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   if (!section) return;
 
-  const entrance = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.isIntersecting)) return;
-    entrance.disconnect();
-    if (reducedMotion.matches) return;
-    const delay = document.querySelector('.page-curtain')?.getAnimations().length ? 450 : 0;
-    section.style.setProperty('--start', delay + 'ms');
-    section.classList.add('arriving');
-    setTimeout(() => section.classList.remove('arriving'), delay + 1250);
+  const grid = section.querySelector('.certificate-grid');
+  const controls = section.querySelector('.cert-controls');
+  const topics = controls.querySelector('div');
+  topics.className = 'cert-topics';
+  const views = [...controls.querySelectorAll('.cert-views button')];
+  const search = controls.querySelector('input');
+  const smallScreen = matchMedia('(max-width:760px)');
+  const placeholder = search.placeholder;
+  function sizeHint() { search.placeholder = smallScreen.matches ? 'Search certificates' : placeholder; }
+  smallScreen.addEventListener('change',sizeHint);
+  sizeHint();
+  const empty = section.querySelector('.cert-empty');
+  const cards = [...grid.querySelectorAll('.certificate-card')];
+  const dates = new Map(cards.map(card => [card,card.querySelector('time').dateTime]));
+  const chronological = [...cards].sort((a,b)=>dates.get(b).localeCompare(dates.get(a)));
+  const terms = new Map();
+  let filter = 'All';
+  let timeline = false;
+  const matches = (card,key) => key === 'All' || card.dataset.filter.split(' ').includes(key);
+
+  cards.forEach((card,i)=>{
+    const title = card.querySelector('h3').textContent;
+    const fields = card.querySelectorAll('h3,.eyebrow,.cert-skills button,.certificate-date,.cert-id');
+    terms.set(card,[card.dataset.filter,...Array.from(fields,node=>node.textContent)].join(' ').toLowerCase());
+    card.style.setProperty('--stagger', Math.min(i,6)*38+'ms');
+    const source = card.querySelector('.credential-verify a');
+    const verify = document.createElement('a');
+    verify.className = 'cert-check';
+    verify.href = source.href;
+    verify.target = '_blank';
+    verify.rel = 'noopener noreferrer';
+    verify.title = 'Verify '+title+' on '+source.hostname.replace('www.','');
+    verify.setAttribute('aria-label',verify.title);
+    verify.append(source.querySelector('svg').cloneNode(true));
+    card.querySelector('.badge-stage').append(verify);
+    card.addEventListener('pointermove',event=>{
+      if (reducedMotion.matches || event.pointerType !== 'mouse') return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--spot-x', event.clientX-rect.left+'px');
+      card.style.setProperty('--spot-y', event.clientY-rect.top+'px');
+    });
   });
-  entrance.observe(section.querySelector('.certificate-card'));
+
+  function update(animate=false) {
+    const words = search.value.toLowerCase().trim().split(/\s+/);
+    let count=0, month='';
+    for (const card of timeline ? chronological : cards) {
+      card.hidden = !matches(card,filter) || !words.every(word=>terms.get(card).includes(word));
+      if (card.hidden) continue;
+      const date = dates.get(card).slice(0,7);
+      card.classList.toggle('month-start',timeline && month!==date);
+      card.dataset.month = new Date(date+'-01').toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'});
+      card.style.setProperty('--month',JSON.stringify(card.dataset.month));
+      month=date;
+      if (animate && !reducedMotion.matches)
+        card.animate([{opacity:.5,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:210});
+      count++;
+    }
+    for (const button of topics.children) button.setAttribute('aria-pressed',button.textContent===filter);
+    controls.querySelector('[role=status]').textContent = count+' / '+cards.length;
+    empty.hidden = count!==0;
+  }
+  for (const name of ['All','Data','AI','Networking','Cisco','IBM','Databricks']) {
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=name;
+    button.dataset.count=String(cards.filter(card=>matches(card,name)).length).padStart(2,'0');
+    button.onclick=()=>{ filter=name; update(true); };
+    topics.append(button);
+  }
+  views.forEach((button,index)=>button.onclick=()=>{
+    if (timeline===Boolean(index)) return;
+    timeline=Boolean(index);
+    views.forEach(item=>item.setAttribute('aria-pressed',item===button));
+    grid.classList.toggle('timeline',timeline);
+    grid.append(...(timeline ? chronological : cards));
+    update(true);
+  });
+  search.oninput=()=>update();
+  empty.querySelector('button').onclick=()=>{
+    search.value='';
+    filter='All';
+    update();
+    search.focus();
+  };
+  document.addEventListener('keydown',e=>{
+    if (e.key!=='/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented ||
+        e.target.closest('input,textarea,select,[contenteditable]') ||
+        document.querySelector('dialog[open]') || !search.getClientRects().length) return;
+    e.preventDefault();
+    search.focus();
+    search.select();
+  });
+  update();
+  controls.hidden=false;
+
+  let timer;
+  const entrance = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      clearTimeout(timer);
+      section.classList.remove('arriving');
+      if (!entry.isIntersecting || reducedMotion.matches) continue;
+      const delay = document.querySelector('.page-curtain')?.getAnimations().length ? 300 : 0;
+      section.style.setProperty('--start', delay + 'ms');
+      section.classList.add('arriving');
+      timer=setTimeout(()=>section.classList.remove('arriving'),delay+900);
+    }
+  });
+  entrance.observe(section);
 
   function setupDetails(card) {
     const copy = card.querySelector('.cert-copy');
@@ -89,7 +188,6 @@
     });
   }
 
-  const cards = section.querySelectorAll('.certificate-card');
   cards.forEach(setupDetails);
   if (!viewer?.showModal) return;
   const sheet = viewer.querySelector('.document-sheet');

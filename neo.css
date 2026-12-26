@@ -1212,11 +1212,10 @@ body:has(#showcase[open]) { overflow:hidden; }
   .badge-orbits i:nth-child(2)::before { animation-duration:21s; animation-direction:reverse; }
   .badge-orbits i:last-child::before { display:none; }
   .arriving .london-skyline { animation:lon-draw .78s ease-out var(--start) backwards; }
-  .arriving .badge-orbits { animation:cert-assemble .65s ease-out var(--start) backwards; }
-  .arriving .badge-scan { animation:cert-scan .83s ease-in-out calc(var(--start) + .16s); }
-  .arriving .credential h3 { animation:lon-draw .58s ease-out calc(var(--start) + .25s) backwards; }
-  .arriving .credential > :is(.cert-facts,.cert-skills,.certificate-actions) { animation:cert-enter .52s ease-out calc(var(--start) + .46s) backwards; }
-  .arriving .credential .certificate-actions { animation-delay:calc(var(--start) + .64s); }
+  .arriving .certificate-card { animation:cert-enter .4s ease-out var(--arrival) backwards; }
+  .arriving .badge-orbits { animation:cert-assemble .5s ease-out var(--arrival) backwards; }
+  .arriving .badge-scan { animation:cert-scan .52s ease-in-out calc(var(--arrival) + .08s); }
+  .arriving .badge-face { animation:badge-unfold .52s ease-out var(--arrival) backwards; }
 }
 @keyframes lon-rotate { to { rotate:1turn; } }
 @keyframes lon-cruise { from { transform:translateX(-75px); } to { transform:translateX(853px); } }

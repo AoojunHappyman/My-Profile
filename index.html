@@ -5,7 +5,7 @@
 <title>Pattanachai Sawetbunchoed | Software Developer Portfolio</title>
 <meta name="description" content="Pattanachai Sawetbunchoed, Digital Science and Technology student at Mahidol University. Explore software projects, technical skills, and internship interests.">
 <meta property="og:title" content="Pattanachai Sawetbunchoed | Developer Portfolio"><meta property="og:description" content="ICT student at Mahidol University building practical software with Python, Flask, MySQL and web technologies."><meta property="og:type" content="website"><meta name="theme-color" content="#111512">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=20261106-refactor"><link rel="stylesheet" href="neo.css?v=dbfund1"><script src="config.js?v=orbit1" defer></script><script src="universe.js?v=sg1" defer></script><script src="projects.js?v=tokyo1" defer></script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=20261106-refactor"><link rel="stylesheet" href="neo.css?v=gallery1"><script src="config.js?v=orbit1" defer></script><script src="universe.js?v=sg1" defer></script><script src="projects.js?v=tokyo1" defer></script>
 <link rel="stylesheet" href="project-art.css?v=studio2">
 <script src="project-art.js?v=studio2" defer></script>
 <script src="land.js" defer></script>
@@ -28,9 +28,9 @@
 <link rel="stylesheet" href="universe.css?v=tokyo1">
 <script src="about.js?v=bkk-id1" defer></script>
 <script src="journey.js?v=syd2" defer></script>
-<link rel="stylesheet" href="activity.css?v=1">
-<script src="activity.js?v=1" defer></script>
-<script src="certificate.js?v=agent1" defer></script>
+<link rel="stylesheet" href="activity.css?v=gallery1">
+<script src="activity.js?v=gallery1" defer></script>
+<script src="certificate.js?v=gallery1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -535,10 +535,22 @@
   <div class="cert-controls" hidden>
     <div role="group" aria-label="Filter certificates by topic or provider"></div>
     <span role="status"></span>
+    <label class="cert-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" placeholder="Search courses, skills, issuers" aria-label="Search certificates, skills and issuers" aria-keyshortcuts="/" aria-controls="cert-results">
+      <kbd>/</kbd>
+    </label>
+    <div class="cert-views" role="group" aria-label="Certificate view">
+      <button type="button" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg>Grid</button>
+      <button type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6v8M9 4h10M9 16h10"/><circle cx="4" cy="4" r="2"/><circle cx="4" cy="16" r="2"/></svg>Timeline</button>
+    </div>
   </div>
-  <div class="certificate-grid">
-    <article class="certificate-card" data-filter="Data Cisco" data-preview="data-science-python-preview.png">
+  <div class="cert-empty" hidden>No matching certificates. <button type="button">Clear filters</button></div>
+  <div class="certificate-grid" id="cert-results">
+    <article class="certificate-card featured" data-filter="Data Cisco" data-preview="data-science-python-preview.png">
       <div class="badge-stage">
+        <span class="feature-label">★ Featured</span>
+        <span class="feature-stack">Python · Visualization · Modeling</span>
         <div class="badge-orbits" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="badge-base" aria-hidden="true"></div>
         <button class="badge-tilt" type="button" aria-label="Preview Data Science Essentials With Python certificate" aria-haspopup="dialog" disabled>

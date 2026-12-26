@@ -1,29 +1,4 @@
 (() => {
-  const controls = document.querySelector('.cert-controls');
-  const cards = [...document.querySelectorAll('.certificate-card')];
-  const matches = (card, key) => key === 'All' || card.dataset.filter?.split(' ').includes(key);
-  const group = controls.querySelector('div');
-  for (const key of ['All','Data','AI','Networking','Cisco','IBM','Databricks']) {
-    const button = document.createElement('button');
-    const count = cards.filter(card => matches(card,key)).length;
-    button.type = 'button';
-    button.textContent = key;
-    button.dataset.count = String(count).padStart(2,'0');
-    button.setAttribute('aria-pressed', key === 'All');
-    button.onclick = () => {
-      for (const other of group.children) other.setAttribute('aria-pressed',other === button);
-      controls.querySelector('[role=status]').textContent = count + ' / ' + cards.length;
-      cards.forEach(card => {
-        card.hidden = !matches(card,key);
-        if (!card.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-          card.animate([{opacity:.45,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220});
-      });
-    };
-    group.append(button);
-  }
-  controls.querySelector('[role=status]').textContent = cards.length + ' / ' + cards.length;
-  controls.hidden = false;
-
   const user = 'AoojunHappyman';
   const panel = document.querySelector('#git-activity');
   const byId = id => document.getElementById(id);
