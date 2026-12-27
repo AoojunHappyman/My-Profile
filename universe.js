@@ -26,6 +26,7 @@ function initProjectUniverse(tools, viewer, currentClassic) {
     geo: ['React','MapLibre','FastAPI','PostGIS'],
     expense: ['Flask','MySQL','Python','Chart.js'],
     wellness: ['Next.js','React','FastAPI','PostgreSQL'],
+    evolvia: ['React','TypeScript','FastAPI','PostgreSQL'],
     fashion: ['JavaScript','Node.js','Express','MySQL'],
     condo: ['React','TypeScript','Recharts','Local Storage'],
     schema: ['ER/EER Modelling','Relational Schema','Normalization (3NF)','Data Dictionary']

@@ -36,6 +36,13 @@
       ['Serve', 'FastAPI', 'Return saved check-ins for the signed-in user.'],
       ['Experience', 'Study tools', 'Use rule-based suggestions to choose a focus timer, guided breathing or a short break.']
     ]],
+    'EVOLVIA': ['Simulation and replay', [
+      ['Input', 'React', 'Choose a mission or adjust the food supply and temperature.'],
+      ['Simulation', 'TypeScript', 'Update cell behavior and energy as the world changes.'],
+      ['Output', 'Live charts', 'Follow a cell and compare its progress with the population trend.'],
+      ['Replay', 'Browser storage', 'Save a world, replay from a checkpoint or export a JSON file.'],
+      ['Optional', 'FastAPI · PostgreSQL', 'Back up and restore worlds on a self-hosted installation only.']
+    ]],
     'CondoFlow': ['Frontend prototype', [
       ['Entry', 'Role switcher', 'Preview the application as an administrator, owner, tenant or general user.'],
       ['Interface', 'React · TypeScript', 'Walk through simulated workflows for leases, billing, maintenance and parcel tracking.'],
