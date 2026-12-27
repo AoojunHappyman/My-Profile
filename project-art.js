@@ -3,6 +3,23 @@
   const series = (count, draw) => Array.from({length:count}, (_, i) => draw(i)).join('');
   const repeatLine = d => '<path d="' + d + '"/><path class="art-trace" d="' + d + '"/>';
   const art = {
+    evolvia() {
+      const strand = sign => 'M0 0' + series(6, i => {
+        const y = sign * (i % 2 ? -24 : 24);
+        return ` q50 ${2*y} 100 0`;
+      });
+      const rungs = series(60, i => {
+        const x = i * 10 + 5;
+        const t = (x % 100) / 100;
+        const y = 96 * t * (1 - t);
+        return `<path d="M${x} ${-y} V${y}"/>`;
+      });
+      const helix = '<g opacity=".45">' + rungs + '</g>' + repeatLine(strand(1)) +
+        '<path d="' + strand(-1) + '"/>' +
+        series(6, i => `<circle cx="${50+i*100}" cy="${i%2 ? -24 : 24}" r="2.7" fill="currentColor"/>`);
+      return '<g transform="translate(0 31) scale(1 .72)">' + helix + '</g>' +
+        '<g transform="translate(600 472) rotate(180) scale(1 .72)">' + helix + '</g>';
+    },
     traffic() {
       const line = 'M-5 59 45 27 82 44 147 17 180 36 246 24 282 51 340 33 381 47 438 16 495 39 552 25 610 48';
       return repeatLine(line) +

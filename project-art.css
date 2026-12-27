@@ -1,4 +1,5 @@
 /* The stage tint and linework stay behind the original browser image. */
+[data-art="evolvia"]  { --aura:#96ff65; --ink-art:#acec74; }
 [data-art="traffic"]  { --aura:#c8ff5a; --ink-art:#a9d85a; }
 [data-art="geo"]      { --aura:#29eda9; --ink-art:#57ebbe; }
 [data-art="expense"]  { --aura:#ffd361; --ink-art:#ffd361; }
