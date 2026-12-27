@@ -1,0 +1,96 @@
+/* The moving rule only replaces the underline in the desktop nav. */
+.nav > .nav-links.tracked { position:relative; }
+.nav > .nav-links.tracked a[aria-current] { text-decoration:none; }
+.nav > .nav-links.tracked::after {
+  content:""; position:absolute; left:0; bottom:-7px; height:2px;
+  background:var(--accent); pointer-events:none;
+  width:var(--rule-width,0px); transform:translateX(var(--rule-left,0px));
+}
+@supports (backdrop-filter:blur(1px)) {
+  .site-header.scrolled {
+    background:color-mix(in srgb,var(--bg) 84%,transparent);
+    backdrop-filter:blur(16px);
+  }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .nav > .nav-links.tracked::after {
+    transition:transform .32s cubic-bezier(.2,.8,.25,1),width .25s ease;
+  }
+  .nav-more[open] .nav-panel {
+    transform-origin:top right;
+    animation:panel-in .32s ease-out;
+  }
+  #copy-email.copied::before { animation:tick-in .32s ease-out; }
+  .page-bar {
+    border-bottom-color:transparent;
+    background:linear-gradient(var(--line),var(--line)) left bottom / 100% 1px no-repeat;
+  }
+  .browser-screen { position:relative; }
+  .screen-scan {
+    pointer-events:none; position:absolute; inset:0;
+    border-right:2px solid var(--highlight);
+  }
+}
+
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .nav .brand:hover > span:first-child { animation:dot-hop .42s ease; }
+  .nav .nav-resume, .button.primary, #contact .button.primary:hover {
+    background-color:var(--highlight);
+    background-image:linear-gradient(var(--text),var(--text));
+    background-position:left bottom; background-repeat:no-repeat;
+    background-size:100% 0%;
+    transition:background-size .27s cubic-bezier(.2,.7,.25,1),translate .24s ease-out,
+               transform var(--snap),box-shadow var(--snap),color .2s;
+  }
+  .nav .nav-resume:hover, .button.primary:hover, #contact .button.primary:hover {
+    background-size:100% 100%; color:var(--bg);
+  }
+  .show-links a > span { display:inline-block; }
+  .nav-resume:hover span, .button.primary:hover > span:last-child, .show-links a:hover > span {
+    animation:arrow-return .38s ease-out;
+  }
+
+  .browser-screen::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(115deg,transparent 34%,#ffffff26 49%,transparent 64%)
+      var(--glint,50%) center / 230% 100%;
+    opacity:0; transition:opacity .25s;
+  }
+  .browser-screen:hover::after { opacity:1; }
+
+  /* Keep the native cursor and its familiar pointer, drag and text states. */
+  .pointer-hint {
+    position:fixed; left:0; top:0; z-index:1050; pointer-events:none;
+    width:38px; height:38px; margin:-19px;
+    border-radius:50%; border:1px solid var(--accent);
+    box-shadow:0 0 0 1px #0d0f0e55;
+    transition:opacity .13s,scale .18s;
+  }
+  .pointer-hint:empty { opacity:0; scale:.65; }
+  .pointer-hint span {
+    position:absolute; left:calc(100% + 6px); top:50%; translate:0 -50%;
+    font:700 10px/1.2 Consolas,monospace; letter-spacing:1px;
+    padding:5px 8px; color:var(--on-highlight); background:var(--highlight);
+  }
+  .pointer-hint.flip span { left:auto; right:calc(100% + 6px); }
+}
+@keyframes panel-in {
+  from { opacity:0; transform:translateY(-6px) scale(.96); }
+  70% { opacity:1; transform:translateY(1px) scale(1.006); }
+  to { transform:none; }
+}
+@keyframes tick-in {
+  from { opacity:0; scale:.55; }
+  65% { scale:1.22; }
+  to { scale:1; }
+}
+@keyframes dot-hop {
+  40% { translate:0 -5px; }
+  75% { translate:0 1px; }
+}
+@keyframes arrow-return {
+  39% { translate:7px -7px; opacity:0; }
+  40% { translate:-6px 6px; opacity:0; }
+  to { translate:0 0; opacity:1; }
+}
