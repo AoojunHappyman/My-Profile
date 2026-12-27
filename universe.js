@@ -100,7 +100,13 @@ function initProjectUniverse(tools, viewer, currentClassic) {
     });
     if (hadFocus && !viewer.open) devices.get(active).focus({preventScroll:true});
     titleButton.textContent = title(card);
-    root.querySelector('.orbit-label').textContent = label;
+    const subtitle = card.querySelector('.project-subtitle');
+    const caption = root.querySelector('.orbit-label');
+    root.querySelector('.project-subtitle')?.remove();
+    if (subtitle) {
+      caption.replaceChildren(...card.querySelector('.eyebrow').cloneNode(true).childNodes);
+      titleButton.closest('h3').after(subtitle.cloneNode(true));
+    } else caption.textContent = label;
     dock.querySelector('.orbit-count').textContent = pad(index+1) + ' / ' + pad(total);
     cmd('prev').disabled = cmd('next').disabled = total < 2;
     const target = viewer.open ? viewer : root;

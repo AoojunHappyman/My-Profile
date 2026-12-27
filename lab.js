@@ -36,12 +36,12 @@
       ['Serve', 'FastAPI', 'Return saved check-ins for the signed-in user.'],
       ['Experience', 'Study tools', 'Use rule-based suggestions to choose a focus timer, guided breathing or a short break.']
     ]],
-    'EVOLVIA': ['Simulation and replay', [
-      ['Input', 'React', 'Choose a mission or adjust the food supply and temperature.'],
-      ['Simulation', 'TypeScript', 'Update cell behavior and energy as the world changes.'],
-      ['Output', 'Live charts', 'Follow a cell and compare its progress with the population trend.'],
-      ['Replay', 'Browser storage', 'Save a world, replay from a checkpoint or export a JSON file.'],
-      ['Optional', 'FastAPI · PostgreSQL', 'Back up and restore worlds on a self-hosted installation only.']
+    'EVOLVIA': ['Artificial Life & Evolution Simulator', [
+      ['Interface', 'React UI', 'Configure ecosystems, launch survival missions, and adjust environmental conditions through an interactive simulation dashboard.'],
+      ['Simulation', 'Evolution Engine', 'A deterministic TypeScript simulation engine running in Web Workers, modeling genetic inheritance, mutations, reproduction, and natural selection.'],
+      ['Intelligence', 'Neural Networks', 'Organisms use evolving neural networks to perceive their surroundings, make decisions, and adapt their behavior across generations.'],
+      ['Analytics', 'Live Analytics', 'Track population dynamics, genetic diversity, survival rates, and behavioral changes through real-time charts and statistical analysis.'],
+      ['Persistence', 'Storage & Replay', 'Save and replay experiments using deterministic checkpoints and IndexedDB, with optional FastAPI and PostgreSQL integration for server-side backups.']
     ]],
     'CondoFlow': ['Frontend prototype', [
       ['Entry', 'Role switcher', 'Preview the application as an administrator, owner, tenant or general user.'],

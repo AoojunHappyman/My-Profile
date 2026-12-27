@@ -94,3 +94,13 @@
   40% { translate:-6px 6px; opacity:0; }
   to { translate:0 0; opacity:1; }
 }
+
+/* Featured simulation and its engineering notes */
+[data-art="evolvia"] .project-content .eyebrow { order:-3; margin:0; line-height:1.6; }
+[data-art="evolvia"] .project-title { margin-bottom:8px; }
+.project-subtitle { display:block; margin-bottom:14px; font-size:18px; line-height:1.35; }
+.orbit-info .project-subtitle { margin:3px 0 0; color:var(--muted); font-size:14px; }
+.evolution-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:18px 0; }
+.evolution-stats span { padding:10px; border:1px solid var(--line); color:var(--muted); font-size:12px; }
+.evolution-stats b { display:block; font:700 21px/1.4 Consolas,monospace; color:var(--accent); }
+@media(max-width:650px) { .evolution-stats { grid-template-columns:repeat(2,1fr); } }
