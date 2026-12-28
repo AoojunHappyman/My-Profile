@@ -10,6 +10,11 @@ function initProjectUniverse(tools, viewer, currentClassic) {
   const slides = stage.querySelector('.orbit-slides');
   const titleButton = root.querySelector('h3 button');
   const dock = root.querySelector('.orbit-dock');
+  const rail = root.querySelector('.orbit-rail');
+  const strip = root.querySelector('.orbit-strip');
+  const tech = root.querySelector('.orbit-tech');
+  const scenes = new Map();
+  const thumbs = new Map();
   const fullStage = viewer.querySelector('.show-stage');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const cards = [...classic.querySelectorAll('article.project')];
@@ -37,12 +42,15 @@ function initProjectUniverse(tools, viewer, currentClassic) {
     <path d="M350 75H405L480 150H520L595 75H650M350 225H405L480 150M520 150L595 225H650"/>
     <circle cx="500" cy="150" r="13"/><circle cx="500" cy="150" r="4" fill="currentColor"/>
   </svg>`;
-  function renderLayers() {
+  function layerTags() {
     const tags = [...active.querySelectorAll('.tags li[data-use]')];
     const stack = layers[active.dataset.art];
     const parts = stack ? stack.map(name => tags.find(t => t.textContent.trim() === name)) : tags.slice(0,4);
+    return parts.filter(Boolean);
+  }
+  function renderLayers() {
     overlay.querySelectorAll('div').forEach(node => node.remove());
-    for (const tag of parts.filter(Boolean)) {
+    for (const tag of layerTags()) {
       const box = document.createElement('div');
       const name = document.createElement('strong');
       name.textContent = tag.textContent;
@@ -63,18 +71,64 @@ function initProjectUniverse(tools, viewer, currentClassic) {
     } else overlay.remove();
   }
 
+  // The Skills list supplies the same local brand marks as the rest of the site.
+  const marks = new Map();
+  const symbols = {
+    Express:'M2 7h10M2 12h8M2 17h10M13 7l9 10M22 7l-9 10',
+    Recharts:'M3 3v18h18M6 15l5-6 4 4 6-10',
+    'Local Storage':'M3 4h18v16H3zM3 10h18M6 7h3',
+    'ER/EER Modelling':'M2 2h8v7H2zM14 15h8v7h-8zM6 9v9h8',
+    'Relational Schema':'M2 4h20v16H2zM2 10h20M9 10v10',
+    'Normalization (3NF)':'M3 12l6 6L21 5',
+    'Data Dictionary':'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'
+  };
+  function renderTech() {
+    tech.replaceChildren(...layerTags().map(tag => {
+      const name = tag.textContent.trim();
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tech-hint';
+      button.setAttribute('aria-description', tag.dataset.use);
+      if (marks.has(name)) button.append(marks.get(name).cloneNode(true));
+      else if (symbols[name]) {
+        button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+symbols[name]+'"/></svg>';
+      }
+      button.append(name);
+      return button;
+    }));
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    for (const icon of document.querySelectorAll('#skill-list li .tech-mark')) {
+      marks.set(icon.closest('li').textContent.trim(), icon);
+    }
+    // Classic artwork is built by project-art.js after the carousel initializes.
+    for (const [card, scene] of scenes) {
+      const artwork = card.querySelector('.project-art');
+      if (artwork) scene.append(artwork.cloneNode(true));
+    }
+    renderTech();
+  });
+
   cards.forEach(card => {
+    const scene = document.createElement('div');
+    scene.className = 'orbit-scene';
+    scene.dataset.art = card.dataset.art;
+    scene.setAttribute('aria-hidden','true');
+    stage.prepend(scene);
+    scenes.set(card,scene);
+
     const device = document.createElement('button');
     device.type = 'button';
     device.className = 'orbit-device';
     device.dataset.kind = card.dataset.art;
     device.innerHTML = `<span class="orbit-frame">
-      <span class="orbit-panel"></span><span class="orbit-base"></span>
+      <span class="orbit-panel"></span><span class="orbit-mirror"></span>
     </span><span class="orbit-name"></span>`;
     const img = image(card).cloneNode();
     img.draggable = false;
     img.alt = '';
     device.querySelector('.orbit-panel').append(img);
+    device.querySelector('.orbit-mirror').append(img.cloneNode());
     device.querySelector('.orbit-name').textContent = title(card);
     device.onclick = () => {
       if (card === active) openViewer();
@@ -82,31 +136,61 @@ function initProjectUniverse(tools, viewer, currentClassic) {
     };
     devices.set(card, device);
     slides.append(device);
+
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.title = title(card);
+    tile.setAttribute('aria-label', 'Select ' + title(card));
+    tile.append(img.cloneNode());
+    tile.onclick = () => select(card);
+    thumbs.set(card,tile);
+    strip.append(tile);
   });
+  function centerThumbnail() {
+    const tile = thumbs.get(active);
+    if (!strip.clientWidth || strip.scrollWidth <= strip.clientWidth) return;
+    strip.scrollTo({left:tile.offsetLeft+(tile.offsetWidth-strip.clientWidth)/2,
+      behavior:motion.matches ? 'smooth' : 'instant'});
+  }
+  new ResizeObserver(centerThumbnail).observe(strip);
   function select(card, from) {
+    const changed = active !== card;
     active = card;
     const index = collection.indexOf(card);
     const total = collection.length;
     const label = card.closest('[data-project-carousel]').querySelector('h3').textContent + ' / ' + card.dataset.category;
     const hadFocus = slides.contains(document.activeElement);
+    strip.hidden = total < 2;
     devices.forEach((device,item) => {
       const i = collection.indexOf(item);
+      const tile = thumbs.get(item);
+      tile.hidden = i < 0;
+      tile.setAttribute('aria-pressed', String(item === active));
+      scenes.get(item).classList.toggle('lit', item === active);
       let offset = i - index;
       if (Math.abs(offset) > total/2) offset -= Math.sign(offset)*total;
       const visible = i !== -1 && Math.abs(offset) <= 1;
       device.inert = !visible;
+      if (visible && offset) device.dataset.side = offset;
       device.dataset.slot = visible ? String(offset) : 'away';
       device.setAttribute('aria-label', (offset ? 'Select ' : 'Enlarge ') + title(item));
     });
+    centerThumbnail();
     if (hadFocus && !viewer.open) devices.get(active).focus({preventScroll:true});
     titleButton.textContent = title(card);
     const subtitle = card.querySelector('.project-subtitle');
     const caption = root.querySelector('.orbit-label');
     root.querySelector('.project-subtitle')?.remove();
-    if (subtitle) {
-      caption.replaceChildren(...card.querySelector('.eyebrow').cloneNode(true).childNodes);
-      titleButton.closest('h3').after(subtitle.cloneNode(true));
-    } else caption.textContent = label;
+    caption.textContent = subtitle ? card.querySelector('.eyebrow').textContent : label;
+    if (subtitle) titleButton.closest('h3').after(subtitle.cloneNode(true));
+    renderTech();
+    if (changed && motion.matches && !viewer.open && root.getClientRects().length) {
+      const heading = titleButton.closest('h3');
+      heading.getAnimations().forEach(effect => effect.cancel());
+      heading.animate([{opacity:0,translate:'0 9px',clipPath:'inset(0 0 85% 0)'},
+        {opacity:1,translate:'0 0',clipPath:'inset(-8px)'}],
+        {duration:420,easing:'cubic-bezier(.2,.8,.25,1)'});
+    }
     dock.querySelector('.orbit-count').textContent = pad(index+1) + ' / ' + pad(total);
     cmd('prev').disabled = cmd('next').disabled = total < 2;
     const target = viewer.open ? viewer : root;
@@ -197,7 +281,7 @@ function initProjectUniverse(tools, viewer, currentClassic) {
   viewer.addEventListener('close', () => {
     if (ownsScreen && document.fullscreenElement) document.exitFullscreen();
     ownsScreen = false;
-    root.append(dock);
+    rail.append(dock);
     if (root.hidden) syncClassic();
     select(active);
     if (page.getClientRects().length) {
@@ -225,13 +309,52 @@ function initProjectUniverse(tools, viewer, currentClassic) {
     if (action) {
       e.preventDefault();
       if (!e.repeat || key.startsWith('arrow')) cmd(action).click();
+      if (key.startsWith('arrow') && strip.contains(e.target)) {
+        thumbs.get(active).focus({preventScroll:true});
+      }
     } else if (key === 'escape' && !viewer.open && xray) setXray(false);
   });
+  // Direct manipulation on desktop. Touch retains native vertical scrolling.
+  let drag;
+  stage.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button || collection.length < 2 || xray) return;
+    drag = {id:e.pointerId, start:e.clientX, x:e.clientX, time:e.timeStamp, speed:0};
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    if (!(e.buttons & 1)) {
+      release(e);
+      return;
+    }
+    const dx = e.clientX - drag.start;
+    if (!drag.moving && Math.abs(dx) < 6) return;
+    if (!drag.moving) {
+      stage.setPointerCapture(e.pointerId);
+      stage.classList.add('pulling');
+      drag.moving = true;
+    }
+    drag.speed = (e.clientX - drag.x) / Math.max(8,e.timeStamp - drag.time);
+    drag.time = e.timeStamp;
+    drag.x = e.clientX;
+    if (motion.matches) slides.style.translate = 105*Math.tanh(dx/180)+'px 0';
+  });
+  function release(e) {
+    if (!drag || drag.id !== e.pointerId) return;
+    const pull = drag;
+    drag = null;
+    stage.classList.remove('pulling');
+    slides.style.removeProperty('translate');
+    if (!pull.moving || e.type !== 'pointerup') return;
+    const projected = e.clientX - pull.start + (e.timeStamp-pull.time < 90 ? pull.speed*85 : 0);
+    if (Math.abs(projected) > 45) step(-Math.sign(projected));
+  }
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(type,release);
   for (const area of [stage,fullStage]) {
     let start, sum = 0, last = 0, lock = 0;
     area.addEventListener('touchstart', e => {
       start = e.touches.length === 1 ? e.touches[0] : null;
     }, {passive:true});
+    area.addEventListener('touchcancel', () => { start = null; }, {passive:true});
     area.addEventListener('touchend', e => {
       if (!start) return;
       const dx = e.changedTouches[0].clientX - start.clientX;
@@ -263,11 +386,11 @@ function initProjectUniverse(tools, viewer, currentClassic) {
   skyline.setAttribute('aria-hidden','true');
   page.querySelector('.section-heading').append(skyline);
   page.addEventListener('pointermove', e => {
-    if (!motion.matches || e.pointerType !== 'mouse') return;
+    if (!motion.matches || e.pointerType !== 'mouse' || drag) return;
     skyline.style.transform = 'translateX(' + (e.clientX / innerWidth - .5)*16 + 'px)';
   });
   stage.addEventListener('pointermove', e => {
-    if (!motion.matches || e.pointerType !== 'mouse') return;
+    if (!motion.matches || e.pointerType !== 'mouse' || drag) return;
     const box = stage.getBoundingClientRect();
     const x = (e.clientX - box.left) / box.width - .5;
     const y = (e.clientY - box.top) / box.height - .5;
