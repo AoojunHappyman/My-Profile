@@ -36,39 +36,55 @@ function initProjectUniverse(tools, viewer, currentClassic) {
     condo: ['React','TypeScript','Recharts','Local Storage'],
     schema: ['ER/EER Modelling','Relational Schema','Normalization (3NF)','Data Dictionary']
   };
-  const overlay = document.createElement('div');
-  overlay.className = 'orbit-xray';
-  overlay.innerHTML = `<svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M350 75H405L480 150H520L595 75H650M350 225H405L480 150M520 150L595 225H650"/>
-    <circle cx="500" cy="150" r="13"/><circle cx="500" cy="150" r="4" fill="currentColor"/>
-  </svg>`;
+  const blueprint = createProjectBlueprint();
+  const detailsToggle = viewer.querySelector('.show-toggle');
+  const details = viewer.querySelector('.show-caption');
+  const img = fullStage.querySelector('.focus-image img');
+  function revealImage(from) {
+    if (!motion.matches || xray) return;
+    img.getAnimations().forEach(animation => animation.cancel());
+    const to = img.getBoundingClientRect();
+    const origin = from && to.width ? 'translate(' +
+      (from.left + from.width/2 - to.left - to.width/2) + 'px,' +
+      (from.top + from.height/2 - to.top - to.height/2) + 'px) scale(' +
+      from.width/to.width + ')' : 'scale(.92)';
+    img.animate([{transform:origin,opacity:from ? .8 : .25},{transform:'none',opacity:1}],
+      {duration:380,easing:'cubic-bezier(.18,.74,.23,1)'});
+  }
+  let detailsOpen = true;
+  function updateDetails() {
+    detailsToggle.hidden = xray;
+    detailsToggle.setAttribute('aria-expanded',String(!xray && detailsOpen));
+    details.hidden = xray || !detailsOpen;
+    fullStage.querySelector('.focus-image').hidden = xray;
+  }
+  detailsToggle.onclick = () => {
+    const from = img.getBoundingClientRect();
+    detailsOpen = !detailsOpen;
+    fullStage.scrollTop = 0;
+    updateDetails();
+    revealImage(from);
+  };
   function layerTags() {
     const tags = [...active.querySelectorAll('.tags li[data-use]')];
     const stack = layers[active.dataset.art];
     const parts = stack ? stack.map(name => tags.find(t => t.textContent.trim() === name)) : tags.slice(0,4);
     return parts.filter(Boolean);
   }
-  function renderLayers() {
-    overlay.querySelectorAll('div').forEach(node => node.remove());
-    for (const tag of layerTags()) {
-      const box = document.createElement('div');
-      const name = document.createElement('strong');
-      name.textContent = tag.textContent;
-      box.append(name, tag.dataset.use);
-      overlay.append(box);
-    }
-  }
   function setXray(enabled) {
+    const leaving = xray && !enabled;
     xray = enabled;
     cmd('preview').setAttribute('aria-pressed',String(!enabled));
     cmd('xray').setAttribute('aria-pressed',String(enabled));
     const target = viewer.open ? fullStage : stage;
     slides.inert = enabled;
-    fullStage.querySelector('.show-caption').inert = enabled;
-    if (enabled) {
-      renderLayers();
-      target.append(overlay);
-    } else overlay.remove();
+    updateDetails();
+    if (enabled) blueprint.show(active,target);
+    else blueprint.hide();
+    if (viewer.open) {
+      fullStage.scrollTop = 0;
+      if (leaving) revealImage();
+    }
   }
 
   // The Skills list supplies the same local brand marks as the rest of the site.
@@ -200,22 +216,15 @@ function initProjectUniverse(tools, viewer, currentClassic) {
       return action;
     }));
     if (viewer.open) {
+      viewer.dataset.art = card.dataset.art;
       viewer.querySelector('.show-label').textContent = label;
+      details.scrollTop = 0;
       viewer.querySelector('h2').textContent = title(card);
-      const img = fullStage.querySelector('img');
       img.src = image(card).src;
       img.alt = image(card).alt;
-      fullStage.querySelector('p').textContent = card.querySelector('.project-content > p:not(.eyebrow)').textContent;
-      fullStage.querySelector('ul').replaceChildren(...Array.from(card.querySelectorAll('.tags li'), tag => tag.cloneNode(true)));
-      if (motion.matches && !xray) {
-        const to = img.getBoundingClientRect();
-        const origin = from && to.width ? 'translate(' +
-          (from.left + from.width/2 - to.left - to.width/2) + 'px,' +
-          (from.top + from.height/2 - to.top - to.height/2) + 'px) scale(' +
-          Math.min(1,from.width/to.width) + ')' : 'scale(.92)';
-        img.animate([{transform:origin,opacity:from ? .8 : .25},{transform:'none',opacity:1}],
-          {duration:380,easing:'cubic-bezier(.18,.74,.23,1)'});
-      }
+      details.querySelector('p').textContent = card.querySelector('.project-content > p:not(.eyebrow)').textContent;
+      details.querySelector('ul').replaceChildren(...Array.from(card.querySelectorAll('.tags li'), tag => tag.cloneNode(true)));
+      revealImage(from);
     }
     setXray(xray);
   }
@@ -266,6 +275,8 @@ function initProjectUniverse(tools, viewer, currentClassic) {
     if (viewer.open) return;
     returnFocus = document.activeElement;
     const from = root.hidden ? null : devices.get(active).getBoundingClientRect();
+    detailsOpen = true;
+    updateDetails();
     viewer.append(dock);
     viewer.showModal();
     select(root.hidden ? currentClassic() || collection[0] : active, from);
@@ -282,7 +293,7 @@ function initProjectUniverse(tools, viewer, currentClassic) {
     if (ownsScreen && document.fullscreenElement) document.exitFullscreen();
     ownsScreen = false;
     rail.append(dock);
-    if (root.hidden) syncClassic();
+    if (root.hidden) { setXray(false); syncClassic(); }
     select(active);
     if (page.getClientRects().length) {
       const focus = slides.contains(returnFocus) ? devices.get(active) : returnFocus;
@@ -305,6 +316,10 @@ function initProjectUniverse(tools, viewer, currentClassic) {
         document.querySelector('dialog[open]:not(#showcase)') ||
         (!viewer.open && !root.getClientRects().length)) return;
     const key = e.key.toLowerCase();
+    if (key === 'i' && viewer.open && !xray && !e.repeat) {
+      detailsToggle.click();
+      return;
+    }
     const action = {arrowleft:'prev',arrowright:'next',x:'xray',a:'architecture',f:'full'}[key];
     if (action) {
       e.preventDefault();
@@ -363,8 +378,10 @@ function initProjectUniverse(tools, viewer, currentClassic) {
       start = null;
     }, {passive:true});
     area.addEventListener('wheel', e => {
-      if (e.ctrlKey || collection.length < 2) return;
+      if (e.ctrlKey || collection.length < 2 || e.target.closest('.show-caption')) return;
+      if (area.scrollHeight > area.clientHeight && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) return;
       const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      if (xray && !viewer.open && !sideways) return;
       const d = sideways ? e.deltaX : e.deltaY;
       const now = performance.now();
       const next = collection.indexOf(active) + Math.sign(d);
