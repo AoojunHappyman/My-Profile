@@ -12,8 +12,8 @@ function createProjectBlueprint() {
       ['Data', 'Pandas & MySQL', 'Pandas cleans and validates the survey spreadsheets before loading the records into MySQL.']
     ],
     geo: [
-      ['Map', 'React & MapLibre', 'Choose a metric to shade Bangkok’s districts, inspect individual areas or compare districts.'],
-      ['API', 'FastAPI', 'Serve district indicators to the map, comparison views and CSV exports.'],
+      ['Map', 'React & MapLibre', 'Switch between 2D and 3D maps, filter all 50 districts by rail access or density, and compare 2–4 matches.'],
+      ['API', 'FastAPI', 'Serve 8 indicators for district maps, profiles, rankings and side-by-side comparisons.'],
       ['Spatial data', 'PostGIS', 'GeoPandas aligns source data with district boundaries. PostgreSQL and PostGIS store the results and match locations to districts.']
     ],
     wellness: [

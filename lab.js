@@ -19,8 +19,8 @@
       ['Source', 'Public datasets', 'Combine district boundaries and public data from BMA, DOPA, DRT and OpenStreetMap.'],
       ['Transform', 'Python · GeoPandas', 'Validate the source data and align geographic features with Bangkok’s 50 districts.'],
       ['Store', 'PostgreSQL · PostGIS', 'Join locations to districts and prepare spatial metric views.'],
-      ['Serve', 'FastAPI', 'Expose district data and indicators to the web interface.'],
-      ['Explore', 'React · MapLibre', 'Choose a metric, explore a choropleth map and compare districts in the TypeScript interface.']
+      ['Serve', 'FastAPI', 'Serve 8 district indicators, citywide benchmarks and rankings to the dashboard.'],
+      ['Explore', 'React · MapLibre', 'Explore 2D and 3D maps, save districts locally and compare 2–4 matches. Share the view or export a filtered CSV.']
     ]],
     'Expense Tracker': ['Transaction flow', [
       ['Input', 'Transaction form', 'Record an income or expense with its amount, category and date.'],
