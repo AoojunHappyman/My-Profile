@@ -171,6 +171,7 @@ function initProjectUniverse(tools, viewer, currentClassic) {
   new ResizeObserver(centerThumbnail).observe(strip);
   function select(card, from) {
     const changed = active !== card;
+    if (!page.hidden && (changed || viewer.open)) portfolioVisit.record('project:'+card.dataset.art);
     active = card;
     const index = collection.indexOf(card);
     const total = collection.length;

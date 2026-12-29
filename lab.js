@@ -114,6 +114,7 @@
   });
 
   function architecture(name) {
+    portfolioVisit.record('project:'+cards.get(name).dataset.art);
     open('architecture', 'Project details');
     const [label,steps] = projects[name];
     body.innerHTML = '<select aria-label="Select a project"></select><p class="lab-caption"></p><div class="route"></div><div class="stage" aria-live="polite"></div><div class="route-controls"></div>';
@@ -194,13 +195,13 @@
     };
   }
   function showProject(card) {
-    const group = card.closest('[data-project-carousel]');
-    document.querySelector('.page-index a[href="#projects"]')?.click();
-    const index = [...group.querySelectorAll('article.project')].indexOf(card);
-    const target = group.querySelectorAll('.project-picker button')[index];
-    target.click();
-    target.focus({preventScroll:true});
-    group.scrollIntoView({block:'start'});
+    // Use the same deep link as the skill tree. It also resets incompatible filters.
+    const link = $('.page-index a[href="#projects"]');
+    link.dataset.project = card.dataset.art;
+    link.click();
+    delete link.dataset.project;
+    portfolioVisit.record('project:'+card.dataset.art);
+    $('.universe h3 button').focus({preventScroll:true});
   }
 
   // Selected examples, grouped by project so multiple tools can converge on one card.
@@ -479,13 +480,15 @@
 
   function palette() {
     open('palette','Command palette');
-    body.innerHTML = '<input type="search" autocomplete="off" aria-label="Find a command" placeholder="Search commands or projects…" role="combobox" aria-expanded="true" aria-controls="options"><div role="listbox" id="options"></div><small>↑ ↓ Move　 ↵ Open　 Esc Close</small>';
+    body.innerHTML = '<input type="search" autocomplete="off" aria-label="Search portfolio" placeholder="Search projects, skills, certificates…" role="combobox" aria-expanded="true" aria-controls="options"><div role="listbox" id="options" aria-label="Portfolio results"></div><small role="status">↑ ↓ Move　 ↵ Open　 Esc Close</small>';
     const input = body.querySelector('input');
+    if (innerWidth<530) input.placeholder='Search portfolio…';
     const options = $('#options');
-    const activeCard = [...document.querySelectorAll('article.project:not([inert])')]
-      .sort((a,b)=>Math.abs(a.getBoundingClientRect().top)-Math.abs(b.getBoundingClientRect().top))[0];
+    const activeCard = $('.universe:not([hidden]) .orbit-info h3 button')?.textContent ||
+      [...cards].filter(([,card])=>!card.hidden && !card.inert)
+        .sort(([,a],[,b])=>Math.abs(a.getBoundingClientRect().top)-Math.abs(b.getBoundingClientRect().top))[0]?.[0];
     const current = $('.desk-editor h2')?.textContent;
-    const actions = [
+    const tools = [
       ['Interactive Skill Tree','Skills',()=>skillTree()],
       ['SQL playground', 'Lab', playground],
       ['Interactive data globe', '3D', go(()=>{
@@ -494,39 +497,101 @@
         document.querySelector('[aria-controls="atlas"]').click();
         document.querySelector('#atlas canvas').focus({preventScroll:true});
       })],
-      ['Project architecture', 'Diagram', () => architecture(desk.open && cards.has(current) ? current : activeCard.querySelector('.project-title').textContent.trim())],
+      ['Project architecture', 'Diagram', () => architecture(desk.open && cards.has(current) ? current : activeCard)],
       ['Matrix mode','FX', () => { lab.close(); matrix(); }],
       ['Replay boot sequence','FX',go(()=>{ globe(); boot(); })],
       [desk.open?'Exit Developer Mode':'Developer Mode', 'VS Code', desk.open ? go(()=>{}) : go(()=>$('#dev-launch').click())],
-      ['Switch theme','Display',()=>{lab.close();$('.theme-toggle').click();}],
-      ['View résumé PDF','Resume',()=>{lab.close();$('.nav-resume').click();}],
-      ...[...cards].map(([name,card]) => [name,'Project',go(()=>showProject(card))]),
-      ...Array.from(document.querySelectorAll('.page-index a'), link =>
-        [link.dataset.title,'Go to',go(()=>link.click())])
     ];
-    let index, matches;
+    const quick = [
+      ['View résumé PDF','Resume',()=>{lab.close();$('.nav-resume').click();}],
+      ['Copy email','Contact',async()=>{
+        const address=$('.email-link').href.slice(7);
+        const status=body.querySelector('[role=status]');
+        try {
+          await navigator.clipboard.writeText(address);
+          status.textContent='Email copied · '+address;
+        } catch {
+          input.value=address;
+          input.select();
+          status.textContent='Copy the selected email address.';
+        }
+      }],
+      ['Switch theme','Display',()=>{lab.close();$('.theme-toggle').click();}]
+    ];
+    const pages=Array.from(document.querySelectorAll('.page-index a'),link=>
+      [link.dataset.title,'Go to',go(()=>link.click()),'page:'+link.hash.slice(1)]);
+    const work=[...cards].map(([name,card])=>[name,'Project',go(()=>showProject(card)),
+      'project:'+card.dataset.art,card.querySelector('.tags').textContent+' '+card.dataset.category]);
+    function locate(page,node) {
+      $('.page-index a[href="#'+page+'"]').click();
+      if (page==='skills') $('.skill-modes [aria-controls="skill-list"]')?.click();
+      node.scrollIntoView({block:'center',behavior:'instant'});
+      const target=node.querySelector('button') || node;
+      if (!target.matches('button')) target.tabIndex=-1;
+      target.focus({preventScroll:true});
+      node.classList.add('found-result');
+      setTimeout(()=>node.classList.remove('found-result'),2600);
+    }
+    const skills=Array.from(document.querySelectorAll('.skill-group .tags li,.learning-strip li'),tag=>{
+      const name=tag.textContent.trim();
+      const group=tag.closest('.skill-group');
+      return [name,group?'Skill':'Learning',go(()=>{
+        locate('skills',tag);
+        portfolioVisit.record('skill:'+name);
+      }),'skill:'+name,group?.querySelector('h3').textContent];
+    });
+    const certs=Array.from(document.querySelectorAll('.certificate-card'),card=>
+      [card.querySelector('h3').textContent,'Certificate',go(()=>{
+        if(card.hidden) $('.cert-empty button').click();
+        locate('certificates',card);
+        portfolioVisit.record('cert:'+card.dataset.preview);
+      }),'cert:'+card.dataset.preview,card.dataset.filter+' '+card.querySelector('.cert-skills').textContent]);
+    const actions=[...quick,...pages,...work,...skills,...certs,...tools];
+    const recent=portfolioVisit.recent.map(id=>actions.find(a=>a[3]===id))
+      .filter(a=>a && a[3]!=='page:'+document.body.dataset.route).slice(0,3);
+    const groups=[['Recently visited',recent],['Quick actions',quick],['Navigate',pages],
+      ['Projects',work],['Tools',tools],['Skills',skills],['Certificates',certs]];
+    const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    let index, matches, buttons;
     function highlight(i) {
       if (!matches.length) return;
       index = (i+matches.length)%matches.length;
-      [...options.children].forEach((b,j)=>b.setAttribute('aria-selected',String(j===index)));
-      const selected = options.children[index];
+      buttons.forEach((b,j)=>b.setAttribute('aria-selected',String(j===index)));
+      const selected = buttons[index];
       selected.scrollIntoView({block:'nearest',behavior:'instant'});
       input.setAttribute('aria-activedescendant',selected.id);
     }
     input.oninput = () => {
       options.replaceChildren();
-      const term = input.value.trim().toLowerCase();
-      matches = actions.filter(([name,category])=>(name+' '+category).toLowerCase().includes(term));
-      matches.forEach(([name,category,fn],i)=>{
-        const b = button(name,fn);
-        b.tabIndex = -1;
-        b.id = 'action-'+i;
-        b.setAttribute('role','option');
-        const tag = document.createElement('small');
-        tag.textContent = category;
-        b.append(tag);
-        options.append(b);
-      });
+      options.scrollTop=0;
+      const term = normalize(input.value.trim());
+      const parts = term.split(/\s+/);
+      const score=([name])=>normalize(name)===term?0:normalize(name).startsWith(term)?1:normalize(name).includes(term)?2:3;
+      const results=term ? actions.filter(([name,category,,,keywords])=>{
+        const text=normalize(name+' '+category+' '+(keywords||''));
+        return parts.every(part=>text.includes(part));
+      }).sort((a,b)=>score(a)-score(b)) : [];
+      matches=[];
+      buttons=[];
+      for (const [name,items] of term ? [['Results',results]] : groups) {
+        const group=document.createElement('div');
+        group.setAttribute('role','group');
+        group.setAttribute('aria-label',name);
+        for (const item of items) {
+          if (matches.includes(item)) continue;
+          const b=button(item[0],item[2]);
+          b.tabIndex=-1;
+          b.id='action-'+matches.length;
+          b.setAttribute('role','option');
+          const tag=document.createElement('small');
+          tag.textContent=item[1];
+          b.append(tag);
+          buttons.push(b);
+          matches.push(item);
+          group.append(b);
+        }
+        if (group.childElementCount) options.append(group);
+      }
       if (!matches.length) {
         input.removeAttribute('aria-activedescendant');
         options.textContent = 'No matches';
@@ -534,6 +599,12 @@
       highlight(0);
     };
     input.onkeydown = e=>{
+      if (e.isComposing) return;
+      if (e.key==='Escape') {
+        e.preventDefault();
+        lab.close();
+        return;
+      }
       if (e.key==='Enter' && matches.length) {
         e.preventDefault();
         matches[index][2]();

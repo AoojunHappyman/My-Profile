@@ -316,6 +316,7 @@
     reducedMotion.addEventListener('change',restBadge);
 
     function viewCertificate() {
+      portfolioVisit.record('cert:'+card.dataset.preview);
       openerBadge = badge.querySelector("img");
       restBadge();
       const title = card.querySelector('h3').textContent;

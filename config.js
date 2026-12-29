@@ -153,6 +153,7 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
     else transition(page,n,cover,commit);
   }
   function showPage(page,n,target,initial) {
+    if (n && current !== page) portfolioVisit.visit(page.id);
     document.body.dataset.route = page.id;
     pages.forEach(item => item.hidden = item !== page);
     index.hidden = n !== 0;

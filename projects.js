@@ -139,7 +139,10 @@ const attachPreview = createProjectPreview();
       const start = position(current);
       const target = position(i);
       update(i);
-      if (!instant) selected = incoming;
+      if (!instant) {
+        selected = incoming;
+        portfolioVisit.record('project:'+incoming.dataset.art);
+      }
       if (instant || Math.abs(target - from) < 1 || reduced.matches || !incoming.animate || !track.clientWidth) {
         track.scrollLeft = target;
         return;

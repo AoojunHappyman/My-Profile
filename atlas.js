@@ -159,12 +159,36 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Illustrative great-circle routes with a raised midpoint.
-  const arcs = cities.slice(1).map(city => Array.from({length:101},(_,i) => {
+  const arcBetween = (from,city) => Array.from({length:101},(_,i) => {
     const t = i/100;
-    const v = cities[0].vector.map((a,j) => a*(1-t) + city.vector[j]*t);
+    const v = from.vector.map((a,j) => a*(1-t) + city.vector[j]*t);
     const k = (1+.105*sin(PI*t))/hypot(...v);
     return v.map(n=>n*k);
-  }));
+  });
+  const arcs = cities.slice(1).map(city=>arcBetween(cities[0],city));
+  const progressLabel = document.createElement('span');
+  progressLabel.className='atlas-progress';
+  readout.before(progressLabel);
+  progressLabel.append(readout,document.createElement('small'));
+  const legs = new Map();
+  function updateJourney() {
+    const path = portfolioVisit.path.map(id=>cities.find(c=>c.id===id)).filter(Boolean);
+    legs.clear();
+    for(let i=1;i<path.length;i++) {
+      const a=path[i-1], b=path[i];
+      if (a===b) continue;
+      const key=[a.code,b.code].sort().join('-');
+      legs.delete(key);
+      legs.set(key,arcBetween(a,b));
+    }
+    const visited = cities.filter(city=>portfolioVisit.visited.has(city.id));
+    for (const city of cities) city.link.classList.toggle('visited',visited.includes(city));
+    const pad = n=>String(n).padStart(2,'0');
+    progressLabel.lastChild.textContent=pad(visited.length)+' / '+pad(cities.length)+' explored';
+    progressLabel.style.setProperty('--visited',100*visited.length/cities.length+'%');
+  }
+  updateJourney();
+  new MutationObserver(updateJourney).observe(document.body,{attributeFilter:['data-route']});
   const clamp = (n,lo,hi)=>Math.min(hi,Math.max(lo,n));
   const angle = n => ((n+540)%360+360)%360-180;
   let w=0,h=0,r=0, yaw=100.5, pitch=13.75, zoom=1, clock=0;
@@ -494,13 +518,51 @@ document.addEventListener('DOMContentLoaded', () => {
     ctx.restore();
   }
 
+  function packet(project,arc,t,active=false,reverse=false) {
+    const tail=active?15:7;
+    for(let j=tail;j>=0;j--){
+      const index=t*100-j;
+      if(index<0) continue;
+      const k=reverse?100-index:index;
+      const a=Math.floor(k),b=Math.min(100,a+1);
+      const [x,y,z]=project(arc[a].map((v,n)=>v+(arc[b][n]-v)*(k-a)));
+      if(z<=0) continue;
+      ctx.globalAlpha=(1-j/(tail+1))*(active?1:.86);
+      if(!j) {
+        const size=active?13:7;
+        ctx.drawImage(halo,x-size,y-size,size*2,size*2);
+      }
+      circle(x,y,j?(active?1.8:.94):(active?3.1:1.75),j?'#c8ff5a':'#fff');
+    }
+  }
+
   // Stagger illustrative packets out of Bangkok. The selected route gets priority.
   function routes(project,trace,reveal) {
+    if (legs.size && !flight) {
+      ctx.save();
+      ctx.strokeStyle='#ccff78';
+      ctx.lineWidth=1.35;
+      ctx.shadowBlur=6;
+      ctx.shadowColor='#baff5666';
+      let n=0;
+      for (const leg of legs.values()) {
+        const latest=++n===legs.size;
+        ctx.globalAlpha=reveal*(hover ? .18 : latest ? .92 : .48);
+        ctx.beginPath();
+        trace(leg);
+        ctx.stroke();
+        if (latest && !hover && !paused && !reduced.matches && reveal===1) {
+          packet(project,leg,(clock/3.8)%1);
+        }
+      }
+      ctx.restore();
+    }
     arcs.forEach((arc,i)=>{
       const reverse=hover===cities[0] && !flight;
       const active=hover===cities[i+1] || reverse;
       const progress=clamp(reveal*1.4-i*.1,0,1);
       if(!progress) return;
+      if(legs.size && !active) return;
       ctx.save();
       ctx.lineWidth=active?1.55:.95;
       ctx.strokeStyle=active?'#c8ff5a':hover?'#edffdd30':'#e3ffd277';
@@ -511,21 +573,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const t=flight ? flight.progress : active
           ? Math.min(1,(clock-routeStart)%1.9/1.48)
           : (clock/(2.9+i*.41)+i*.37)%1;
-        const tail=active?15:7;
-        for(let j=tail;j>=0;j--){
-          const index=t*100-j;
-          if(index<0) continue;
-          const k=reverse?100-index:index;
-          const a=Math.floor(k),b=Math.min(100,a+1);
-          const [x,y,z]=project(arc[a].map((v,n)=>v+(arc[b][n]-v)*(k-a)));
-          if(z<=0) continue;
-          ctx.globalAlpha=(1-j/(tail+1))*(active?1:.86);
-          if(!j) {
-            const size=active?13:7;
-            ctx.drawImage(halo,x-size,y-size,size*2,size*2);
-          }
-          circle(x,y,j?(active?1.8:.94):(active?3.1:1.75),j?'#c8ff5a':'#fff');
-        }
+        packet(project,arc,t,active,reverse);
       }
       ctx.restore();
     });
@@ -596,7 +644,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         ctx.lineWidth=1;
       }
-      const color=active?'#c8ff5a':'#fff';
+      const visited=portfolioVisit.visited.has(city.id);
+      if(visited && !active) {
+        ctx.save();
+        ctx.shadowBlur=9; ctx.shadowColor='#c8ff5a';
+        ctx.strokeStyle='#c8ff5aa6';
+        ctx.beginPath(); ctx.arc(x,y,13,0,PI*2); ctx.stroke();
+        ctx.restore();
+      }
+      const color=active || visited?'#c8ff5a':'#fff';
       circle(x,y,(active?14:9)+1.6*sin(clock*3),'#101710a6',color);
       circle(x,y,active?6:4,color,'#101710');
       const dx=x>radius*.6?-42:12;
