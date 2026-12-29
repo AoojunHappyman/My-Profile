@@ -104,6 +104,7 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
   let pending;
   let current;
   function stopMotion() {
+    curtain.stopTrip?.();
     cancelAnimationFrame(pending);
     for (const animation of motion.splice(0)) animation.cancel();
   }
@@ -115,12 +116,13 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
     curtain.querySelector('span').textContent = marker?.querySelector('span').textContent || 'PATTANACHAI SAWETBUNCHOED';
     heading.textContent = n ? names[n] : 'Portfolio';
     const ease = 'cubic-bezier(.65,0,.2,1)';
-    const duration = cover ? 780 : 540;
+    const trip = curtain.trip?.(current?.id,page.id);
+    const duration = trip ? 1140 : cover ? 780 : 540;
     const delay = cover ? 165 : 0;
     motion.push(curtain.animate([
       {clipPath:cover?'inset(100% 0 0)':'inset(0)', easing:ease},
       {clipPath:'inset(0)', offset:.22},
-      {clipPath:'inset(0)', offset:.66, easing:ease},
+      {clipPath:'inset(0)', offset:trip ? .80 : .66, easing:ease},
       {clipPath:'inset(0 0 100% 0)'}
     ],{duration}));
     motion.push(heading.animate([
@@ -132,6 +134,7 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
     ],{delay,duration:duration-delay-90,fill:'backwards',easing:ease}));
     // Keep the outgoing page visible until the curtain covers it.
     const sweep = motion[0];
+    trip?.(sweep);
     function reveal() {
       if (cover && sweep.currentTime < delay && sweep.playState === 'running')
         pending = requestAnimationFrame(reveal);
@@ -188,7 +191,7 @@ if (navLinks) document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Keep the original image links as a fallback when JavaScript is unavailable.
-const previewLinks = document.querySelectorAll('.browser-preview a[href$=".png"]');
+const previewLinks = document.querySelectorAll('.browser-preview a[href*=".png"]');
 if (previewLinks.length && typeof HTMLDialogElement !== 'undefined') {
   const lightbox = document.createElement('dialog');
   lightbox.className = 'preview-lightbox';
@@ -199,6 +202,7 @@ if (previewLinks.length && typeof HTMLDialogElement !== 'undefined') {
   const close = lightbox.querySelector('button');
   let opener;
   let previousOverflow;
+  linkImageMotion(lightbox,image,()=>opener?.closest('figure').querySelector('img'));
   previewLinks.forEach(link => {
     link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('click', event => {

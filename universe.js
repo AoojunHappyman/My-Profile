@@ -210,9 +210,9 @@ function initProjectUniverse(tools, viewer, currentClassic) {
     dock.querySelector('.orbit-count').textContent = pad(index+1) + ' / ' + pad(total);
     cmd('prev').disabled = cmd('next').disabled = total < 2;
     const target = viewer.open ? viewer : root;
-    target.querySelector('.show-links').replaceChildren(...Array.from(card.querySelectorAll('.project-links a'), link => {
+    target.querySelector('.show-links').replaceChildren(...Array.from(card.querySelectorAll('.project-links a, .study-launch'), link => {
       const action = link.cloneNode(true);
-      action.removeAttribute('class');
+      if (action.matches('a')) action.removeAttribute('class');
       return action;
     }));
     if (viewer.open) {
@@ -287,6 +287,7 @@ function initProjectUniverse(tools, viewer, currentClassic) {
       }).catch(() => { /* The modal already fills the viewport. */ });
     }
   }
+  linkImageMotion(viewer,img,()=>root.hidden ? image(active) : devices.get(active)?.querySelector('.orbit-panel img'),false);
   launch.onclick = openViewer;
   viewer.querySelector('.show-close').onclick = () => viewer.close();
   viewer.addEventListener('close', () => {

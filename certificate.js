@@ -291,6 +291,8 @@
     if (action) { e.preventDefault(); action.click(); }
   };
 
+  let openerBadge;
+  linkImageMotion(viewer,page,()=>openerBadge);
   cards.forEach(setupPreview);
   function setupPreview(card) {
     const badge = card.querySelector('.badge-tilt');
@@ -314,6 +316,7 @@
     reducedMotion.addEventListener('change',restBadge);
 
     function viewCertificate() {
+      openerBadge = badge.querySelector("img");
       restBadge();
       const title = card.querySelector('h3').textContent;
       viewer.querySelector('#document-title').textContent = title;
@@ -323,24 +326,6 @@
       page.src = card.dataset.preview;
       viewer.showModal();
       setZoom(1);
-      if (reducedMotion.matches) return;
-      const rect = badge.getBoundingClientRect();
-      if (rect.width && rect.bottom > 0 && rect.top < innerHeight) {
-        const spin = badge.querySelector('img').cloneNode();
-        spin.className = 'cert-spin';
-        spin.alt = '';
-        Object.assign(spin.style, { left:rect.left+'px', top:rect.top+'px', width:rect.width+'px', height:rect.height+'px' });
-        viewer.append(spin);
-        const dx = (innerWidth - rect.width)/2 - rect.left;
-        const dy = (innerHeight - rect.height)/2 - rect.top;
-        const animation = spin.animate([
-          { transform:'perspective(900px) rotateY(0deg)' },
-          { transform:'translate('+dx+'px,'+dy+'px) perspective(900px) rotateY(275deg) scale(1.55)', opacity:0 }
-        ], { duration:460, easing:'ease-in-out' });
-        animation.onfinish = () => spin.remove();
-      }
-      sheet.animate([{ opacity:0, transform:'scale(.72)' }, { opacity:1, transform:'scale(1)' }],
-        { delay:200, duration:360, easing:'cubic-bezier(.2,.7,.28,1)', fill:'backwards' });
     }
     badge.disabled = false;
     badge.onclick = viewCertificate;
@@ -361,7 +346,6 @@
   viewer.onclick = e => { if (e.target === viewer || e.target === sheet) viewer.close(); };
   viewer.onclose = () => {
     exitFull();
-    viewer.querySelector('.cert-spin')?.remove();
     sheet.getAnimations().forEach(animation => animation.cancel());
   };
 })();

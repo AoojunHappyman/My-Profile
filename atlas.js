@@ -48,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     return city;
   });
+  attachTravel(document.querySelector('.page-curtain'),cities,coords);
   const count = selector => document.querySelectorAll(selector).length;
   const previews = {
     about: 'Mahidol University · ICT',
@@ -154,7 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
       strip.querySelectorAll('b')[i].textContent=stop.code;
       strip.querySelectorAll('small')[i].textContent=stop.name;
     });
-    strip.querySelector('strong').textContent=city.target.dataset.title;
+    strip.querySelector('strong').textContent=city.target.dataset.title+' · '+coords(city.lng,city.lat);
   }
 
   // Illustrative great-circle routes with a raised midpoint.
@@ -610,6 +611,18 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.fillText(city.code,x+dx+5,y+dy+12);
     }
     if (flight) {
+      const approach=smooth((flight.progress-.65)/.35);
+      ctx.save();
+      ctx.globalAlpha=approach*.52;
+      ctx.strokeStyle='#cdff91';
+      ctx.beginPath();
+      for(let i=0;i<64;i++) {
+        const a=i*2.4, d=(.12+((i*.618+approach*.75)%1)*.68)*Math.min(w,h);
+        ctx.moveTo(d*cos(a),d*sin(a));
+        ctx.lineTo(d*(1+.2*approach)*cos(a),d*(1+.2*approach)*sin(a));
+      }
+      ctx.stroke();
+      ctx.restore();
       const {x,y}=flight.city;
       if (flight.city.visible) {
         // Tighten a targeting ring around the selected point as the camera arrives.
@@ -679,14 +692,14 @@ document.addEventListener('DOMContentLoaded', () => {
       last=now;
       if(flight) {
         const {city,start,from,lat,turn}=flight;
-        const progress=clamp((now-start)/820,0,1);
+        const progress=clamp((now-start)/1010,0,1);
         flight.progress=progress;
         strip.style.setProperty('--distance',progress*100+'%');
         const t=Math.min(1,progress*1.32);
         const ease=t*t*(3-2*t);
         yaw=from+turn*ease;
         pitch=lat+(city.lat-lat)*ease;
-        zoom=1+2.5*progress**4;
+        zoom=1+3.35*progress**5;
         if(progress===1) {
           arrive(city);
           return;
