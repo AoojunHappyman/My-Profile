@@ -89,8 +89,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       node.querySelectorAll('.tags li').forEach((tag,i)=>animate(tag,
         {opacity:[0,1],translate:['0 10px','0 0']},{...timing,delay:delay+45*i}));
-    } else if (node.matches('.portrait-frame img')) {
-      animate(node,{clipPath:['inset(0 0 100%)','inset(0)']},{...timing,duration:720,delay});
     } else if (node.matches('.activity-body, .evolution-stats')) {
       for(const stat of node.querySelectorAll('b,#repo-count,#commit-count')){
         const original=stat.textContent;
@@ -119,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
       enter(node);
     }
   }, {threshold:.2});
-  document.querySelectorAll('.orbit-stage, .project-browser-visual, .skill-group, .learning-strip, .portrait-frame img, .activity-body')
+  document.querySelectorAll('.orbit-stage, .project-browser-visual, .skill-group, .learning-strip, .activity-body')
     .forEach(stage => screens.observe(stage));
   const labBody=document.getElementById('lab-body');
   new MutationObserver(()=>{

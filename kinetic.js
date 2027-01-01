@@ -45,7 +45,7 @@
     let row = 0;
     words.forEach((word,i) => {
       if (i && tops[i]-tops[i-1] > 6) row++;
-      const start = delay + row*85;
+      const start = delay + row*85 + (title.closest('#about') ? 400 : 0);
       const line = word.closest('h1 em') || word;
       animations.push(line.animate([
         {translate:'0 75%',clipPath:'inset(-15% -20% 92%)',opacity:0},

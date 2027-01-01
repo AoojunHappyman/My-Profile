@@ -290,6 +290,9 @@ if (clock) {
       lastMinute = time;
     }
     clock.dateTime = formatter.format(new Date());
+    const hour = Number(clock.dateTime.slice(0,2));
+    const sky = hour<6 || hour>=19 ? 'night' : hour<8 || hour>=17 ? 'twilight' : 'day';
+    if (document.body.dataset.sky !== sky) document.body.dataset.sky = sky;
     clock.textContent = 'BKK ' + clock.dateTime;
     for (const local of localTimes) local.dateTime = local.textContent = clock.dateTime;
   };

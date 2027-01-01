@@ -51,9 +51,6 @@ document.addEventListener('DOMContentLoaded', () => {
       repeat(Math.floor(h/16),j=>'<path class="windows" d="M5 '+(j*16+7)+'h18"/>')+'</g>';
   });
   const routes = {
-    about: buildings+path('M0 354H1000 M410 313H992M623 330L635 60L647 330M635 60L419 313M635 60L852 313')+
-      repeat(10,i=>path('M635 70L'+(457+i*39)+' 313'))+
-      repeat(7,i=>path('M0 '+(365+i*6)+'h1000')),
     projects: buildings+path('M505 354Q558 283 570 100L576 28L582 100Q594 283 647 354M537 257H615M553 200H599M563 123H589M0 354H1000')+
       '<path class="stream" d="M10 368H990M900 382H0"/>',
     skills: repeat(3,j=>{
